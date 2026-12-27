@@ -501,20 +501,20 @@ export function getAimStyleCategory(cmPer360) {
   if (cmPer360 < 25) {
     return {
       label: 'Wrist / High',
-      badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+      badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
       desc: 'Sens cepat — dominan pakai pergelangan tangan, lincah untuk flick jarak dekat.',
     };
   }
   if (cmPer360 <= 40) {
     return {
       label: 'Hybrid',
-      badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
+      badgeClass: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30',
       desc: 'Seimbang antara pergelangan & lengan bawah — fleksibel untuk flick sekaligus tracking.',
     };
   }
   return {
     label: 'Arm / Low',
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
     desc: 'Sens rendah — dominan lengan & bahu, ekstra stabil untuk headshot & micro-adjustment.',
   };
 }
@@ -535,13 +535,13 @@ export function evaluateProComparison(edpi, gameId) {
 
   let status = 'within';
   let verdict = `Masuk zona nyaman pro ${game.shortName} (${formatEdpi(minEdpi)}–${formatEdpi(maxEdpi)} eDPI)!`;
-  let verdictTone = 'text-emerald-300';
+  let verdictTone = 'text-emerald-700 dark:text-emerald-400';
 
   if (edpi < minEdpi) {
     const pctLower = Math.round(((minEdpi - edpi) / minEdpi) * 100);
     status = 'lower';
     verdict = `${pctLower}% lebih rendah (lebih lambat) dari rentang umum pro ${game.shortName}.`;
-    verdictTone = 'text-amber-300';
+    verdictTone = 'text-amber-700 dark:text-amber-400';
   } else if (edpi > maxEdpi) {
     const ratio = edpi / maxEdpi;
     status = 'higher';
@@ -549,7 +549,7 @@ export function evaluateProComparison(edpi, gameId) {
       ratio >= 2
         ? `${ratio.toFixed(1)}× lebih tinggi dari batas atas pro ${game.shortName} — super licin!`
         : `Lebih tinggi dari mayoritas pro ${game.shortName} (batas umum ${formatEdpi(maxEdpi)} eDPI).`;
-    verdictTone = 'text-rose-300';
+    verdictTone = 'text-rose-700 dark:text-rose-400';
   }
 
   return {

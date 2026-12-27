@@ -1,11 +1,11 @@
 /**
- * Pergeseran (PE-Lab) — Tab 2: Mousepad View (Top-Down 2D)
- * Visualisasi deskmat 45x40 cm & 90x40 cm dengan penggaris cm, jalur geser,
- * animasi lift-off saat jarak melebihi lebar mousepad, dan penghitung swipe.
+ * Pergeseran (PE-Lab) — Tab 2: Mousepad View (Top-Down 2D — Clean Light Mode)
+ * Penggaris terang presisi di atas permukaan meja terang (#F4F4F5) + deskmat dark charcoal (#1E1E22).
  */
 
 import { calcCmForDegrees, calcSwipes, clamp, formatCm } from './math.js';
 import { store } from './state.js';
+import { themeManager } from './theme.js';
 
 function easeInOutQuad(t) {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -13,9 +13,9 @@ function easeInOutQuad(t) {
 
 function hexToRgba(hex, alpha) {
   const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16) || 6;
-  const g = parseInt(clean.slice(2, 4), 16) || 182;
-  const b = parseInt(clean.slice(4, 6), 16) || 212;
+  const r = parseInt(clean.slice(0, 2), 16) || 5;
+  const g = parseInt(clean.slice(2, 4), 16) || 150;
+  const b = parseInt(clean.slice(4, 6), 16) || 105;
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
@@ -36,24 +36,24 @@ export class MousepadViewController {
       sizeLabel: document.getElementById('pad-size-label'),
     };
 
-    this.padWidthCm = 45; // 45 | 90
+    this.padWidthCm = 45;
     this.padHeightCm = 40;
-    this.scenarioDeg = 360; // 90 | 180 | 360
-    this.speedMultiplier = 1; // 1 | 0.5
+    this.scenarioDeg = 360;
+    this.speedMultiplier = 1;
 
     this.isActiveTab = false;
     this.hasAutoPlayedOnce = false;
     this.rafId = null;
 
-    // Animation state
     this.isPlaying = false;
-    this.animElapsed = 0; // dalam detik (skala normal)
+    this.animElapsed = 0;
     this.lastFrameTime = 0;
     this.maxDuration = 1;
     this.tracks = [];
 
     this._bindEvents();
     this._setupResize();
+    themeManager.subscribe(() => this.render());
     this.rebuildTracks(false);
   }
 
@@ -121,7 +121,6 @@ export class MousepadViewController {
     const rect = this.el.canvasWrapper.getBoundingClientRect();
     const cssWidth = Math.max(300, Math.floor(rect.width));
     const profilesCount = store.state.profiles.length;
-    // Tinggi lega per lane (108px) agar label nama, mouse, dan badge lift-off tidak pernah nabrak
     const cssHeight = Math.max(360, 118 + profilesCount * 108);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -136,24 +135,28 @@ export class MousepadViewController {
   }
 
   _updateControlStyles() {
-    const setToggle = (btn, active, activeClass = 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40') => {
+    const setToggle = (
+      btn,
+      active,
+      activeClasses = ['bg-zinc-900', 'text-white', 'border-zinc-900', 'font-semibold', 'dark:bg-[#f2f3f5]', 'dark:text-[#18181b]', 'dark:border-[#f2f3f5]'],
+    ) => {
       if (!btn) return;
-      const classes = activeClass.split(' ');
+      const inactiveClasses = ['bg-white', 'text-zinc-600', 'border-zinc-200', 'hover:bg-zinc-50', 'dark:bg-[#1a1a1e]', 'dark:text-[#b5bac1]', 'dark:border-[#35373c]', 'dark:hover:bg-[#2b2d31]'];
       if (active) {
-        btn.classList.add(...classes);
-        btn.classList.remove('text-slate-400', 'border-slate-800', 'bg-slate-900/60');
+        btn.classList.add(...activeClasses);
+        btn.classList.remove(...inactiveClasses);
       } else {
-        btn.classList.remove(...classes);
-        btn.classList.add('text-slate-400', 'border-slate-800', 'bg-slate-900/60');
+        btn.classList.remove(...activeClasses);
+        btn.classList.add(...inactiveClasses);
       }
     };
 
     setToggle(this.el.size45Btn, this.padWidthCm === 45);
     setToggle(this.el.size90Btn, this.padWidthCm === 90);
 
-    setToggle(this.el.scen90Btn, this.scenarioDeg === 90, 'bg-cyan-500 text-slate-950 border-cyan-400 font-semibold');
-    setToggle(this.el.scen180Btn, this.scenarioDeg === 180, 'bg-cyan-500 text-slate-950 border-cyan-400 font-semibold');
-    setToggle(this.el.scen360Btn, this.scenarioDeg === 360, 'bg-cyan-500 text-slate-950 border-cyan-400 font-semibold');
+    setToggle(this.el.scen90Btn, this.scenarioDeg === 90, ['bg-orange-600', 'text-white', 'border-orange-600', 'font-semibold', 'shadow-xs']);
+    setToggle(this.el.scen180Btn, this.scenarioDeg === 180, ['bg-orange-600', 'text-white', 'border-orange-600', 'font-semibold', 'shadow-xs']);
+    setToggle(this.el.scen360Btn, this.scenarioDeg === 360, ['bg-orange-600', 'text-white', 'border-orange-600', 'font-semibold', 'shadow-xs']);
 
     setToggle(this.el.speedNormalBtn, this.speedMultiplier === 1);
     setToggle(this.el.speedSlowBtn, this.speedMultiplier === 0.5);
@@ -163,30 +166,23 @@ export class MousepadViewController {
     }
   }
 
-  /**
-   * Bangun jadwal animasi slide & lift-off untuk tiap profil aktif.
-   */
   rebuildTracks(autoPlay = false) {
     const profiles = store.getComputedProfiles();
-    const slideSpeedCmPerSec = 42; // Kecepatan geser tangan realistis (cm/detik)
-    const liftDurationSec = 0.5; // Waktu angkat mouse balik ke kiri
+    const slideSpeedCmPerSec = 42;
+    const liftDurationSec = 0.5;
 
     let longest = 0.5;
 
     this.tracks = profiles.map((profile) => {
       const requiredCm = calcCmForDegrees(this.scenarioDeg, profile.cm360);
       const swipeInfo = calcSwipes(requiredCm, this.padWidthCm);
-      // Batasi animasi visual ekstrem agar tidak ribuan swipe (tetap tampilkan angka asli!)
       const animatedSwipes = Math.min(swipeInfo.swipes, 8);
       const segments = [];
       let cursorTime = 0;
 
       for (let s = 0; s < animatedSwipes; s++) {
         const isLastAnimated = s === animatedSwipes - 1;
-        const swipeDist =
-          s < swipeInfo.swipes - 1
-            ? this.padWidthCm
-            : swipeInfo.remainderCm;
+        const swipeDist = s < swipeInfo.swipes - 1 ? this.padWidthCm : swipeInfo.remainderCm;
 
         const slideDur = clamp(swipeDist / slideSpeedCmPerSec, 0.2, 2.4);
         segments.push({
@@ -230,7 +226,6 @@ export class MousepadViewController {
     if (autoPlay && this.isActiveTab) {
       this.playFromStart();
     } else {
-      // Tampilkan posisi akhir bila sedang tidak memutar
       this.animElapsed = this.maxDuration;
       this.isPlaying = false;
       this.render();
@@ -298,7 +293,7 @@ export class MousepadViewController {
   _evaluateTrack(track, tSec) {
     const completedSwipes = [];
     let currentXCm = 0;
-    let state = 'done'; // 'slide' | 'liftoff' | 'done'
+    let state = 'done';
     let liftHeight = 0;
     let activeSwipeIndex = track.swipeInfo.swipes;
     let activeLiftIndex = 0;
@@ -368,14 +363,14 @@ export class MousepadViewController {
 
     const W = this.cssWidth;
     const H = this.cssHeight;
+    const isDark = themeManager.isDark();
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    // Background luar deskmat (meja gelap)
-    ctx.fillStyle = '#090d16';
+    // Permukaan meja (Light #F4F4F5 vs Discord Dark #1A1A1E)
+    ctx.fillStyle = isDark ? '#1a1a1e' : '#f4f4f5';
     ctx.fillRect(0, 0, W, H);
 
-    // Area deskmat dengan margin lega agar angka penggaris (0 cm & 45/90 cm) tidak kepotong
     const padMarginX = 44;
     const padTop = 52;
     const padBottom = 30;
@@ -384,51 +379,57 @@ export class MousepadViewController {
 
     const cmToX = (cm) => padMarginX + (clamp(cm, 0, this.padWidthCm) / this.padWidthCm) * padW;
 
-    // 1. Gambar Deskmat dengan stitched border
+    // 1. Deskmat matte charcoal (#1E1E22 di Light, #141518 di Discord Dark)
+    ctx.save();
+    ctx.shadowColor = isDark ? 'rgba(0, 0, 0, 0.38)' : 'rgba(24, 24, 27, 0.14)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
     this._roundRect(ctx, padMarginX - 10, padTop - 6, padW + 20, padH + 12, 14);
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = isDark ? '#141518' : '#1e1e22';
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#1e293b';
+    ctx.restore();
+
+    this._roundRect(ctx, padMarginX - 10, padTop - 6, padW + 20, padH + 12, 14);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = isDark ? '#32343a' : '#3f3f46';
     ctx.stroke();
 
-    // Jahitan pinggir (stitched edge) halus
+    // Jahitan pinggir halus
     ctx.save();
     ctx.setLineDash([4, 4]);
     this._roundRect(ctx, padMarginX - 5, padTop - 1, padW + 10, padH + 2, 11);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.restore();
 
-    // 2. Grid 5 cm di permukaan deskmat
+    // 2. Grid 5 cm netral di atas deskmat
     const majorStep = this.padWidthCm >= 90 ? 10 : 5;
     for (let cm = 0; cm <= this.padWidthCm; cm += 5) {
       const x = cmToX(cm);
       ctx.beginPath();
       ctx.moveTo(x, padTop);
       ctx.lineTo(x, padTop + padH);
-      ctx.strokeStyle = cm % majorStep === 0 ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.05)';
+      ctx.strokeStyle = cm % majorStep === 0 ? 'rgba(255, 255, 255, 0.085)' : 'rgba(255, 255, 255, 0.032)';
       ctx.lineWidth = 1;
       ctx.stroke();
     }
 
-    // Watermark PE-Lab tipis di pojok kanan bawah deskmat
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
-    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
     ctx.fillText(`PE-LAB DESKMAT • ${this.padWidthCm}×${this.padHeightCm} CM`, padMarginX + padW - 6, padTop + padH - 8);
 
-    // 3. Penggaris Centimeter di bagian atas
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+    // 3. Penggaris Centimeter (adaptif Light & Discord Dark)
+    ctx.strokeStyle = isDark ? '#4e5058' : '#a1a1aa';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(padMarginX, padTop - 10);
-    ctx.lineTo(padMarginX + padW, padTop - 10);
+    ctx.moveTo(padMarginX, padTop - 12);
+    ctx.lineTo(padMarginX + padW, padTop - 12);
     ctx.stroke();
 
     const tickStep = this.padWidthCm >= 90 ? 2 : 1;
-    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     for (let cm = 0; cm <= this.padWidthCm; cm += tickStep) {
       const x = cmToX(cm);
@@ -437,19 +438,26 @@ export class MousepadViewController {
       const tickH = isMajor ? 10 : isMedium ? 7 : 4;
 
       ctx.beginPath();
-      ctx.moveTo(x, padTop - 10);
-      ctx.lineTo(x, padTop - 10 - tickH);
-      ctx.strokeStyle = isMajor ? 'rgba(56, 189, 248, 0.7)' : 'rgba(148, 163, 184, 0.3)';
+      ctx.moveTo(x, padTop - 12);
+      ctx.lineTo(x, padTop - 12 - tickH);
+      ctx.strokeStyle = isMajor ? (isDark ? '#f2f3f5' : '#18181b') : isDark ? '#5c5f68' : '#a1a1aa';
       ctx.lineWidth = isMajor ? 1.5 : 1;
       ctx.stroke();
 
       if (isMajor) {
-        ctx.fillStyle = cm === 0 || cm === this.padWidthCm ? '#e2e8f0' : '#94a3b8';
-        ctx.fillText(cm === this.padWidthCm ? `${cm} cm` : `${cm}`, x, padTop - 24);
+        ctx.fillStyle =
+          cm === 0 || cm === this.padWidthCm
+            ? isDark
+              ? '#f2f3f5'
+              : '#18181b'
+            : isDark
+              ? '#949ba4'
+              : '#52525b';
+        ctx.fillText(cm === this.padWidthCm ? `${cm} cm` : `${cm}`, x, padTop - 26);
       }
     }
 
-    // 4. Jalur (Lane) tiap pemain — dipisah jelas antara header teks & track gerak mouse
+    // 4. Jalur (Lane) tiap pemain
     const laneAreaTop = padTop + 10;
     const laneAreaH = padH - 28;
     const count = Math.max(1, this.tracks.length);
@@ -462,63 +470,66 @@ export class MousepadViewController {
       const evalState = this._evaluateTrack(track, this.animElapsed);
       const color = track.profile.color;
 
-      // Pembatas lane tipis
       if (idx > 0) {
         ctx.beginPath();
         ctx.moveTo(padMarginX, laneTop);
         ctx.lineTo(padMarginX + padW, laneTop);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
 
-      // Garis rel panduan lane
+      // Rel panduan
       ctx.beginPath();
       ctx.moveTo(cmToX(0), centerY);
       ctx.lineTo(cmToX(this.padWidthCm), centerY);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Label nama profil kecil di atas kiri lane (dipotong halus jika layar sempit)
-      ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'left';
+      // Label nama (dengan dot aksen + teks putih terang di atas deskmat charcoal)
+      ctx.beginPath();
+      ctx.arc(padMarginX + 8, headerY - 3.5, 4, 0, Math.PI * 2);
       ctx.fillStyle = color;
+      ctx.fill();
+
+      ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f4f4f5';
       const maxLabelW = Math.max(80, padW * 0.42);
       let labelName = track.profile.name;
       while (ctx.measureText(labelName).width > maxLabelW && labelName.length > 4) {
         labelName = `${labelName.slice(0, -2)}…`;
       }
-      ctx.fillText(labelName, padMarginX + 4, headerY);
+      ctx.fillText(labelName, padMarginX + 18, headerY);
 
-      // Info jarak & swipe di kanan atas lane
       ctx.font = '600 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#a1a1aa';
       const swipeTxt =
         track.swipeInfo.liftOffs > 0
           ? `${formatCm(track.requiredCm)} cm • ${track.swipeInfo.swipes} swipe (${track.swipeInfo.liftOffs}× lift-off)`
           : `${formatCm(track.requiredCm)} cm • 1 swipe`;
       ctx.fillText(swipeTxt, padMarginX + padW - 4, headerY);
 
-      // Gambar jejak (trail) swipe yang sudah selesai
+      // Jejak swipe selesai
       evalState.completedSwipes.forEach((sw, swIdx) => {
         const offsetY = (swIdx % 3) * 4 - 4;
         ctx.beginPath();
         ctx.moveTo(cmToX(sw.fromCm), centerY + offsetY);
         ctx.lineTo(cmToX(sw.toCm), centerY + offsetY);
-        ctx.strokeStyle = hexToRgba(color, 0.35);
+        ctx.strokeStyle = hexToRgba(color, 0.45);
         ctx.lineWidth = 4;
         ctx.lineCap = 'round';
         ctx.stroke();
       });
 
-      // Gambar jejak aktif saat ini (kalau sedang slide)
+      // Jejak aktif
       if (evalState.state === 'slide') {
         const swIdx = evalState.completedSwipes.length;
         const offsetY = (swIdx % 3) * 4 - 4;
         const grad = ctx.createLinearGradient(cmToX(0), 0, cmToX(evalState.currentXCm), 0);
-        grad.addColorStop(0, hexToRgba(color, 0.18));
+        grad.addColorStop(0, hexToRgba(color, 0.25));
         grad.addColorStop(1, color);
 
         ctx.beginPath();
@@ -530,24 +541,24 @@ export class MousepadViewController {
         ctx.stroke();
       }
 
-      // Gambar busur lompatan putus-putus saat LIFT-OFF!
+      // Busur lift-off
       if (evalState.state === 'liftoff') {
         const startX = cmToX(this.padWidthCm);
         const endX = cmToX(0);
-        const controlY = centerY - 34;
+        const controlY = centerY - 32;
 
         ctx.save();
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
         ctx.moveTo(startX, centerY);
         ctx.quadraticCurveTo((startX + endX) / 2, controlY, endX, centerY);
-        ctx.strokeStyle = hexToRgba('#fbbf24', 0.7);
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.restore();
       }
 
-      // Gambar ikon mouse gaming top-down
+      // Ikon mouse gaming putih/silver modern di atas deskmat charcoal
       const mouseX = cmToX(evalState.currentXCm);
       const liftArcY = evalState.liftHeight * 12;
       const mouseY = centerY - liftArcY;
@@ -555,7 +566,6 @@ export class MousepadViewController {
 
       this._drawMouseIcon(ctx, mouseX, mouseY, scale, evalState.liftHeight, color);
 
-      // Badge "LIFT-OFF!" melayang aman di bawah header lane (tidak pernah nabrak teks nama)
       if (evalState.state === 'liftoff') {
         const badgeW = 88;
         const badgeH = 20;
@@ -563,10 +573,10 @@ export class MousepadViewController {
         const by = Math.max(laneTop + 23, mouseY - 36);
 
         this._roundRect(ctx, bx, by, badgeW, badgeH, 6);
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.96)';
+        ctx.fillStyle = '#ea580c';
         ctx.fill();
 
-        ctx.fillStyle = '#0b0f19';
+        ctx.fillStyle = '#ffffff';
         ctx.font = '800 10px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -578,13 +588,10 @@ export class MousepadViewController {
     ctx.restore();
   }
 
-  /**
-   * Gambar ikon mouse gaming ergonomis dilihat dari atas (top-down) lengkap dengan bayangan lift-off.
-   */
   _drawMouseIcon(ctx, x, y, scale, liftHeight, accentHex) {
     ctx.save();
 
-    // Bayangan jatuh ke permukaan mousepad (melebar & menjauh saat diangkat!)
+    // Bayangan jatuh ke permukaan deskmat
     const shadowOffsetX = 2 + liftHeight * 10;
     const shadowOffsetY = 3 + liftHeight * 18;
     ctx.save();
@@ -592,46 +599,44 @@ export class MousepadViewController {
     ctx.scale(1 + liftHeight * 0.12, 1 + liftHeight * 0.12);
     ctx.beginPath();
     ctx.ellipse(0, 0, 14, 21, 0, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(0, 0, 0, ${0.42 - liftHeight * 0.15})`;
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.5 - liftHeight * 0.18})`;
     ctx.fill();
     ctx.restore();
 
-    // Bodi mouse utama
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Aura sensor di bawah mouse saat menempel pad
     if (liftHeight < 0.15) {
       ctx.beginPath();
       ctx.arc(0, 0, 17, 0, Math.PI * 2);
-      ctx.fillStyle = hexToRgba(accentHex, 0.16);
+      ctx.fillStyle = hexToRgba(accentHex, 0.22);
       ctx.fill();
     }
 
-    // Shell mouse (bentuk kapsul modern)
+    // Shell mouse putih superlight kontras di atas deskmat charcoal
     this._roundRect(ctx, -12.5, -19, 25, 38, 11);
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = '#fafafa';
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = liftHeight > 0.1 ? '#fbbf24' : accentHex;
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = liftHeight > 0.1 ? '#ea580c' : accentHex;
     ctx.stroke();
 
-    // Garis pemisah tombol kiri-kanan
+    // Garis tombol
     ctx.beginPath();
     ctx.moveTo(0, -18);
     ctx.lineTo(0, -4);
     ctx.moveTo(-11.5, -4);
     ctx.lineTo(11.5, -4);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.strokeStyle = '#d4d4d8';
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Scroll wheel menyala sesuai warna profil
+    // Scroll wheel aksen
     this._roundRect(ctx, -2.5, -14.5, 5, 8, 2.5);
     ctx.fillStyle = accentHex;
     ctx.fill();
 
-    // Titik LED kecil di bagian belakang mouse
+    // LED belakang
     ctx.beginPath();
     ctx.arc(0, 11, 2.5, 0, Math.PI * 2);
     ctx.fillStyle = accentHex;
@@ -661,28 +666,28 @@ export class MousepadViewController {
         const p = track.profile;
         const needsLift = track.swipeInfo.liftOffs > 0;
         const badgeClass = needsLift
-          ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
-          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+          ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30';
         const badgeText = needsLift
           ? `${track.swipeInfo.swipes}× Swipe (${track.swipeInfo.liftOffs}× Lift-off)`
           : '1× Swipe (Aman muat!)';
 
         return `
-          <div class="rounded-xl bg-[#111827] border border-slate-800/90 p-3.5 flex flex-col gap-2" data-pad-card="${p.id}">
+          <div class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-4 flex flex-col gap-2.5" data-pad-card="${p.id}">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
-                <span class="text-sm font-semibold text-white truncate">${this._escapeHtml(p.name)}</span>
+                <span class="text-sm font-bold text-zinc-900 dark:text-[#f2f3f5] truncate">${this._escapeHtml(p.name)}</span>
               </div>
-              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md border ${badgeClass} shrink-0">${badgeText}</span>
+              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-lg border ${badgeClass} shrink-0">${badgeText}</span>
             </div>
-            <div class="flex items-end justify-between text-xs text-slate-400">
+            <div class="flex items-end justify-between text-xs text-zinc-500 dark:text-[#949ba4]">
               <div>
-                <div class="text-[11px] text-slate-500">Jarak ${scenarioName}</div>
-                <div class="font-mono text-base font-bold text-slate-100 tabular-nums">${formatCm(track.requiredCm)} cm</div>
+                <div class="text-[11px] text-zinc-500 dark:text-[#949ba4]">Jarak ${scenarioName}</div>
+                <div class="font-mono text-lg font-extrabold text-zinc-900 dark:text-[#f2f3f5] tabular-nums">${formatCm(track.requiredCm)} cm</div>
               </div>
               <div class="text-right">
-                <span class="inline-block text-[11px] font-mono text-slate-400" data-pad-live="${p.id}">Siap</span>
+                <span class="inline-block text-[11px] font-mono text-zinc-500 dark:text-[#949ba4]" data-pad-live="${p.id}">Siap</span>
               </div>
             </div>
           </div>
@@ -699,13 +704,13 @@ export class MousepadViewController {
       const ev = this._evaluateTrack(track, this.animElapsed);
       if (ev.state === 'done') {
         statusEl.textContent = '✓ Selesai';
-        statusEl.className = 'inline-block text-[11px] font-mono text-emerald-400';
+        statusEl.className = 'inline-block text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400';
       } else if (ev.state === 'liftoff') {
         statusEl.textContent = `↑ Angkat mouse (#${ev.activeLiftIndex})`;
-        statusEl.className = 'inline-block text-[11px] font-mono text-amber-300 font-semibold';
+        statusEl.className = 'inline-block text-[11px] font-mono font-bold text-orange-600 dark:text-orange-400';
       } else {
         statusEl.textContent = `→ Geser #${ev.activeSwipeIndex} (${ev.currentXCm.toFixed(1)} cm)`;
-        statusEl.className = 'inline-block text-[11px] font-mono text-cyan-300';
+        statusEl.className = 'inline-block text-[11px] font-mono font-semibold text-zinc-700 dark:text-[#b5bac1]';
       }
     }
   }

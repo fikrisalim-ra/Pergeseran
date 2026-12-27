@@ -257,7 +257,8 @@ export class ConverterController {
       });
     });
 
-    // Tombol Swap (⇄)
+    // Tombol Swap (⇄) + animasi putar 180° halus
+    this.swapRotation = 0;
     this.el.swapBtn?.addEventListener('click', () => {
       const prevSrcGame = this.conv.sourceGame;
       const prevDstGame = this.conv.targetGame;
@@ -275,7 +276,6 @@ export class ConverterController {
       }
 
       if (prevResult) {
-        // Pindahkan hasil konversi menjadi input baru (pakai presisi rapi agar round-trip akurat)
         const newSrcSens = Number(prevResult.exactSens.toFixed(6)).toString();
         this.conv.sourceSensRaw = newSrcSens;
         if (this.el.srcSensInput) this.el.srcSensInput.value = newSrcSens;
@@ -284,14 +284,16 @@ export class ConverterController {
       this.srcPicker?.setValue(this.conv.sourceGame);
       this.dstPicker?.setValue(this.conv.targetGame);
 
-      // Animasi putar singkat ikon swap
-      this.el.swapBtn.classList.add('scale-90');
-      setTimeout(() => this.el.swapBtn?.classList.remove('scale-90'), 140);
+      this.swapRotation += 180;
+      const iconSpan = this.el.swapBtn.querySelector('span');
+      if (iconSpan) {
+        iconSpan.style.transform = `rotate(${this.swapRotation}deg)`;
+      }
 
-      this._updateConverter();
+      this._updateConverter(true);
     });
 
-    // Copy Converted Sens
+    // Copy Converted Sens dengan feedback tombol langsung
     this.el.copyMainBtn?.addEventListener('click', () => {
       if (!this.conv.lastResult) return;
       copyPlainText(
@@ -299,6 +301,7 @@ export class ConverterController {
         this.onToast,
         `Sens ${this.conv.lastResult.displaySens} (${this.conv.lastResult.targetGame.shortName}) disalin!`,
       );
+      this._flashCopyBtn(this.el.copyMainBtn);
     });
 
     // Kirim hasil konversi ke Simulator 3D (Profil A / Profil B / Adu Keduanya)
@@ -363,7 +366,19 @@ export class ConverterController {
         this.onToast,
         `Sens baru ${this.dpiSwapper.lastResult.displayNewSens} (di ${this.dpiSwapper.newDpiRaw} DPI) disalin!`,
       );
+      this._flashCopyBtn(this.el.swapperCopyBtn);
     });
+  }
+
+  _flashCopyBtn(btn) {
+    if (!btn) return;
+    const labelSpan = btn.querySelector('span') || btn;
+    const prevText = labelSpan.textContent;
+    labelSpan.textContent = '✓ Tersalin';
+    clearTimeout(btn._flashTimer);
+    btn._flashTimer = setTimeout(() => {
+      labelSpan.textContent = prevText;
+    }, 1300);
   }
 
   _sendConvertedToSlot(slot) {
@@ -454,17 +469,15 @@ export class ConverterController {
     this._updateDpiSwapper();
   }
 
-  _updateConverter() {
+  _updateConverter(animatePop = false) {
     const srcGame = GAMES[this.conv.sourceGame] || GAMES.cs2;
     const dstGame = GAMES[this.conv.targetGame] || GAMES.valorant;
 
-    // Unit hint '%' untuk Fortnite pada input source sens
     if (this.el.srcSensUnit) {
       this.el.srcSensUnit.textContent = srcGame.unit || '';
       this.el.srcSensUnit.classList.toggle('hidden', !srcGame.unit);
     }
 
-    // Status link DPI Tujuan <-> DPI Asal
     if (this.el.dpiLinkBadge) {
       this.el.dpiLinkBadge.classList.toggle('hidden', !this.conv.targetDpiLinked);
     }
@@ -472,17 +485,15 @@ export class ConverterController {
       this.el.dpiRelinkBtn.classList.toggle('hidden', this.conv.targetDpiLinked);
     }
 
-    // Highlight tombol preset DPI Asal
+    // Highlight tombol preset DPI Asal (Light + Discord Dark)
     const srcDpiNum = parsePositiveDecimal(this.conv.sourceDpiRaw);
     this.el.srcDpiPresets?.forEach((btn) => {
       const val = Number(btn.getAttribute('data-conv-src-dpi'));
       const active = srcDpiNum === val;
-      btn.classList.toggle('bg-cyan-500/20', active);
-      btn.classList.toggle('border-cyan-500/50', active);
-      btn.classList.toggle('text-cyan-300', active);
-      btn.classList.toggle('bg-[#0b0f19]', !active);
-      btn.classList.toggle('border-slate-800', !active);
-      btn.classList.toggle('text-slate-400', !active);
+      const activeCls = ['bg-zinc-900', 'border-zinc-900', 'text-white', 'dark:bg-[#f2f3f5]', 'dark:border-[#f2f3f5]', 'dark:text-[#18181b]'];
+      const idleCls = ['bg-white', 'border-zinc-300', 'text-zinc-600', 'dark:bg-[#1a1a1e]', 'dark:border-[#35373c]', 'dark:text-[#b5bac1]'];
+      btn.classList.remove(...(active ? idleCls : activeCls));
+      btn.classList.add(...(active ? activeCls : idleCls));
     });
 
     const result = convertSensitivity(
@@ -514,7 +525,14 @@ export class ConverterController {
 
     this.el.resultInvalidHint?.classList.add('hidden');
 
-    if (this.el.resultMain) this.el.resultMain.textContent = result.displaySens;
+    if (this.el.resultMain) {
+      this.el.resultMain.textContent = result.displaySens;
+      if (animatePop) {
+        this.el.resultMain.classList.remove('value-pop');
+        void this.el.resultMain.offsetWidth;
+        this.el.resultMain.classList.add('value-pop');
+      }
+    }
     if (this.el.exactSensOut) {
       this.el.exactSensOut.textContent = `${result.exactSens.toFixed(6)}${dstGame.unit || ''}`;
     }
@@ -548,7 +566,7 @@ export class ConverterController {
     if (games.length === 0) {
       this.el.cheatBody.innerHTML = `
         <tr>
-          <td colspan="5" class="py-6 text-center text-xs text-slate-500">Tidak ada game yang cocok dengan "${escapeHtml(this.conv.cheatFilter)}".</td>
+          <td colspan="5" class="py-6 text-center text-xs text-zinc-500">Tidak ada game yang cocok dengan "${escapeHtml(this.conv.cheatFilter)}".</td>
         </tr>
       `;
       return;
@@ -567,13 +585,13 @@ export class ConverterController {
         const isSource = game.id === this.conv.sourceGame;
 
         const rowBg = isTarget
-          ? 'bg-cyan-500/10 hover:bg-cyan-500/15'
-          : 'hover:bg-slate-800/45';
+          ? 'bg-orange-50/80 hover:bg-orange-50 dark:bg-orange-500/12 dark:hover:bg-orange-500/18'
+          : 'hover:bg-zinc-50 dark:hover:bg-[#2b2d31]';
 
         const badge = isTarget
-          ? '<span class="ml-2 text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/35">TUJUAN</span>'
+          ? '<span class="ml-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 border border-orange-200 dark:bg-orange-500/20 dark:text-orange-300 dark:border-orange-500/35">TUJUAN</span>'
           : isSource
-            ? '<span class="ml-2 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">ASAL</span>'
+            ? '<span class="ml-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-200/80 text-zinc-700 border border-zinc-300 dark:bg-[#2b2d31] dark:text-[#dbdee1] dark:border-[#3f4249]">ASAL</span>'
             : '';
 
         return `
@@ -584,18 +602,18 @@ export class ConverterController {
           >
             <td class="py-3 px-4">
               <div class="flex items-center flex-wrap gap-y-1">
-                <span class="text-xs sm:text-sm font-semibold ${isTarget ? 'text-cyan-200' : 'text-slate-100'}">${escapeHtml(game.name)}</span>
+                <span class="text-xs sm:text-sm font-semibold ${isTarget ? 'text-zinc-900 dark:text-white' : 'text-zinc-800 dark:text-[#dbdee1]'}">${escapeHtml(game.name)}</span>
                 ${badge}
               </div>
             </td>
             <td class="py-3 px-4 text-right font-mono tabular-nums">
-              <div class="text-sm font-bold ${isTarget ? 'text-cyan-300' : 'text-white'}">${res ? res.displaySens : '—'}</div>
-              ${res ? `<div class="text-[10px] text-slate-500">${res.exactSens.toFixed(6)}</div>` : ''}
+              <div class="text-sm font-extrabold ${isTarget ? 'text-orange-600 dark:text-orange-400' : 'text-zinc-900 dark:text-[#f2f3f5]'}">${res ? res.displaySens : '—'}</div>
+              ${res ? `<div class="text-[10px] text-zinc-500 dark:text-[#80848e]">${res.exactSens.toFixed(6)}</div>` : ''}
             </td>
-            <td class="py-3 px-4 text-right font-mono text-xs text-slate-300 tabular-nums hidden sm:table-cell">
+            <td class="py-3 px-4 text-right font-mono text-xs text-zinc-600 dark:text-[#b5bac1] tabular-nums hidden sm:table-cell">
               ${res ? formatEdpi(res.targetEdpi) : '—'}
             </td>
-            <td class="py-3 px-4 text-right font-mono text-xs text-slate-500 tabular-nums hidden md:table-cell">
+            <td class="py-3 px-4 text-right font-mono text-xs text-zinc-400 dark:text-[#80848e] tabular-nums hidden md:table-cell">
               ${game.yaw}
             </td>
             <td class="py-3 px-4 text-right">
@@ -604,7 +622,7 @@ export class ConverterController {
                 data-cheat-copy="${res ? res.roundedSens : ''}"
                 data-cheat-copy-label="${escapeHtml(game.shortName)}"
                 ${!res ? 'disabled' : ''}
-                class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-[11px] font-medium text-slate-300 hover:text-cyan-300 transition-colors cursor-pointer disabled:opacity-40"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-900 dark:bg-[#1a1a1e] dark:hover:bg-[#35373c] border border-zinc-300 hover:border-zinc-900 dark:border-[#383a40] dark:hover:border-[#4e5058] text-[11px] font-semibold text-zinc-700 hover:text-white dark:text-[#dbdee1] dark:hover:text-white transition-colors cursor-pointer disabled:opacity-40"
               >
                 Copy
               </button>
@@ -614,19 +632,17 @@ export class ConverterController {
       })
       .join('');
 
-    // Klik baris -> jadikan Game Tujuan
     this.el.cheatBody.querySelectorAll('[data-cheat-game]').forEach((row) => {
       row.addEventListener('click', () => {
         const id = row.getAttribute('data-cheat-game');
         if (!id || !GAMES[id]) return;
         this.conv.targetGame = id;
         this.dstPicker?.setValue(id);
-        this._updateConverter();
+        this._updateConverter(true);
         this.onToast(`Game Tujuan diganti ke ${GAMES[id].name}`);
       });
     });
 
-    // Klik tombol Copy pada baris (stopPropagation agar tidak trigger klik baris)
     this.el.cheatBody.querySelectorAll('[data-cheat-copy]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -634,6 +650,7 @@ export class ConverterController {
         const label = btn.getAttribute('data-cheat-copy-label');
         if (!val) return;
         copyPlainText(val, this.onToast, `Sens ${val} (${label}) disalin!`);
+        this._flashCopyBtn(btn);
       });
     });
   }
@@ -651,12 +668,10 @@ export class ConverterController {
     this.el.edpiDpiPresets?.forEach((btn) => {
       const val = Number(btn.getAttribute('data-edpi-dpi'));
       const active = dpi === val;
-      btn.classList.toggle('bg-cyan-500/20', active);
-      btn.classList.toggle('border-cyan-500/50', active);
-      btn.classList.toggle('text-cyan-300', active);
-      btn.classList.toggle('bg-[#0b0f19]', !active);
-      btn.classList.toggle('border-slate-800', !active);
-      btn.classList.toggle('text-slate-400', !active);
+      const activeCls = ['bg-zinc-900', 'border-zinc-900', 'text-white', 'dark:bg-[#f2f3f5]', 'dark:border-[#f2f3f5]', 'dark:text-[#18181b]'];
+      const idleCls = ['bg-white', 'border-zinc-300', 'text-zinc-600', 'dark:bg-[#1a1a1e]', 'dark:border-[#35373c]', 'dark:text-[#b5bac1]'];
+      btn.classList.remove(...(active ? idleCls : activeCls));
+      btn.classList.add(...(active ? activeCls : idleCls));
     });
 
     if (dpi === null || sens === null) {
@@ -709,7 +724,7 @@ export class ConverterController {
     if (this.el.edpiProLabels) {
       this.el.edpiProLabels.innerHTML = `
         <span>0</span>
-        <span class="text-emerald-400">Zona Pro: ${formatEdpi(pro.minEdpi)} – ${formatEdpi(pro.maxEdpi)} eDPI</span>
+        <span class="text-emerald-700 dark:text-emerald-400 font-semibold">Zona Pro: ${formatEdpi(pro.minEdpi)} – ${formatEdpi(pro.maxEdpi)} eDPI</span>
         <span>Rata-rata ~${formatEdpi(pro.avgEdpi)}</span>
       `;
     }
@@ -726,12 +741,10 @@ export class ConverterController {
     this.el.swapperDpiPresets?.forEach((btn) => {
       const val = Number(btn.getAttribute('data-swapper-new-dpi'));
       const active = newDpiNum === val;
-      btn.classList.toggle('bg-cyan-500/20', active);
-      btn.classList.toggle('border-cyan-500/50', active);
-      btn.classList.toggle('text-cyan-300', active);
-      btn.classList.toggle('bg-[#0b0f19]', !active);
-      btn.classList.toggle('border-slate-800', !active);
-      btn.classList.toggle('text-slate-400', !active);
+      const activeCls = ['bg-zinc-900', 'border-zinc-900', 'text-white', 'dark:bg-[#f2f3f5]', 'dark:border-[#f2f3f5]', 'dark:text-[#18181b]'];
+      const idleCls = ['bg-white', 'border-zinc-300', 'text-zinc-600', 'dark:bg-[#1a1a1e]', 'dark:border-[#35373c]', 'dark:text-[#b5bac1]'];
+      btn.classList.remove(...(active ? idleCls : activeCls));
+      btn.classList.add(...(active ? activeCls : idleCls));
     });
 
     const result = swapDpiSensitivity(

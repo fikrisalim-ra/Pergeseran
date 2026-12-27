@@ -5,6 +5,7 @@
  */
 
 import { store } from './state.js';
+import { themeManager } from './theme.js';
 import { ProfilesUIController } from './profilesUI.js';
 import { Arena3DController } from './arena3d.js';
 import { MousepadViewController } from './mousepad.js';
@@ -68,17 +69,49 @@ function initApp() {
     sidebarEl?.classList.toggle('hidden', !show);
     if (sidebarToggleBtn) {
       sidebarToggleBtn.setAttribute('aria-pressed', String(show));
-      sidebarToggleBtn.classList.toggle('bg-cyan-500/15', show);
-      sidebarToggleBtn.classList.toggle('border-cyan-500/40', show);
-      sidebarToggleBtn.classList.toggle('text-cyan-300', show);
-      sidebarToggleBtn.classList.toggle('bg-[#111827]', !show);
-      sidebarToggleBtn.classList.toggle('border-slate-800', !show);
-      sidebarToggleBtn.classList.toggle('text-slate-300', !show);
+      const activeCls = ['bg-zinc-900', 'border-zinc-900', 'text-white', 'dark:bg-[#35373c]', 'dark:border-[#464950]', 'dark:text-[#f2f3f5]'];
+      const idleCls = ['bg-white', 'border-zinc-200', 'text-zinc-700', 'dark:bg-[#222327]', 'dark:border-[#32343a]', 'dark:text-[#b5bac1]'];
+      sidebarToggleBtn.classList.remove(...(show ? idleCls : activeCls));
+      sidebarToggleBtn.classList.add(...(show ? activeCls : idleCls));
     }
     if (sidebarToggleLabel) {
       sidebarToggleLabel.textContent = show ? 'Sembunyikan Profil' : 'Panel Profil';
     }
+    const countPill = document.getElementById('header-profiles-count');
+    if (countPill) {
+      const activePill = ['bg-white/15', 'text-white'];
+      const idlePill = ['bg-zinc-100', 'text-zinc-700', 'dark:bg-[#1a1a1e]', 'dark:text-[#b5bac1]'];
+      countPill.classList.remove(...(show ? idlePill : activePill));
+      countPill.classList.add(...(show ? activePill : idlePill));
+    }
   }
+
+  // Switcher tema Light Mode ↔ Discord Dark Mode
+  const themeToggleBtn = document.getElementById('theme-toggle-btn');
+  const themeIconSun = document.getElementById('theme-icon-sun');
+  const themeIconMoon = document.getElementById('theme-icon-moon');
+  const themeToggleLabel = document.getElementById('theme-toggle-label');
+
+  function syncThemeButton(isDark) {
+    themeIconSun?.classList.toggle('hidden', !isDark);
+    themeIconMoon?.classList.toggle('hidden', isDark);
+    if (themeToggleLabel) {
+      themeToggleLabel.textContent = isDark ? 'Light' : 'Dark';
+    }
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute(
+        'title',
+        isDark ? 'Pindah ke Clean Light Mode' : 'Pindah ke Discord Dark Mode',
+      );
+    }
+  }
+
+  syncThemeButton(themeManager.isDark());
+  themeManager.subscribe((_mode, isDark) => syncThemeButton(isDark));
+  themeToggleBtn?.addEventListener('click', () => {
+    const next = themeManager.toggle();
+    showToast(next === 'dark' ? 'Discord Dark Mode aktif!' : 'Clean Light Mode aktif!');
+  });
 
   sidebarToggleBtn?.addEventListener('click', () => {
     const next = !sidebarVisible;
@@ -121,18 +154,21 @@ function initApp() {
     tabButtons.forEach((btn) => {
       const isTarget = btn.getAttribute('data-tab-btn') === tabId;
       btn.setAttribute('aria-selected', String(isTarget));
-      if (isTarget) {
-        btn.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/45', 'shadow-sm');
-        btn.classList.remove('text-slate-400', 'border-transparent', 'hover:text-slate-100', 'hover:bg-slate-800/60');
-      } else {
-        btn.classList.remove('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/45', 'shadow-sm');
-        btn.classList.add('text-slate-400', 'border-transparent', 'hover:text-slate-100', 'hover:bg-slate-800/60');
-      }
+      const activeCls = ['bg-zinc-900', 'text-white', 'border-zinc-900', 'shadow-xs', 'dark:bg-[#35373c]', 'dark:text-[#f2f3f5]', 'dark:border-[#464950]'];
+      const idleCls = ['text-zinc-600', 'border-transparent', 'hover:text-zinc-900', 'hover:bg-zinc-100', 'dark:text-[#949ba4]', 'dark:hover:text-[#f2f3f5]', 'dark:hover:bg-[#2b2d31]'];
+      btn.classList.remove(...(isTarget ? idleCls : activeCls));
+      btn.classList.add(...(isTarget ? activeCls : idleCls));
     });
 
     Object.entries(tabPanels).forEach(([id, panel]) => {
       if (!panel) return;
-      panel.classList.toggle('hidden', id !== tabId);
+      const show = id === tabId;
+      panel.classList.toggle('hidden', !show);
+      if (show) {
+        panel.classList.remove('tab-panel-enter');
+        void panel.offsetWidth;
+        panel.classList.add('tab-panel-enter');
+      }
     });
 
     // Di Tab 5 (Konverter & eDPI) tampil lega full-width; di Tab 1-4 ikuti preferensi sidebar user

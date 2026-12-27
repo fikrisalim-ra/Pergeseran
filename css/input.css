@@ -1,49 +1,83 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-pe-bg: #0b0f19;
-  --color-pe-card: #111827;
-  --color-pe-elevated: #161f33;
-  --color-pe-border: #1e293b;
+  --color-lab-bg: #f6f7f8;
+  --color-lab-surface: #ffffff;
+  --color-lab-subtle: #f4f4f5;
+  --color-lab-border: #e4e4e7;
+  --color-lab-ink: #18181b;
+  --color-lab-muted: #52525b;
+  --color-lab-accent: #ea580c;
+  /* Discord "Dark" Palette (bukan Ash #313338 dan bukan pitch-black Onyx #070709) */
+  --color-dc-bg: #1a1a1e;
+  --color-dc-surface: #222327;
+  --color-dc-elevated: #2b2d31;
+  --color-dc-inset: #16171a;
+  --color-dc-border: #32343a;
+  --color-dc-text: #f2f3f5;
+  --color-dc-muted: #b5bac1;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   html {
-    background-color: #0b0f19;
-    color: #e2e8f0;
+    background-color: #f6f7f8;
+    color: #18181b;
     font-family: var(--font-sans);
-    color-scheme: dark;
+    color-scheme: light;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    background-color: #1a1a1e;
+    color: #f2f3f5;
+    color-scheme: dark;
   }
 
   body {
-    background-color: #0b0f19;
-    background-image:
-      radial-gradient(ellipse 75% 45% at 50% -15%, rgba(6, 182, 212, 0.085), transparent 65%),
-      radial-gradient(ellipse 55% 35% at 95% 8%, rgba(244, 63, 94, 0.055), transparent 60%);
+    background-color: #f6f7f8;
+    background-image: radial-gradient(rgba(24, 24, 27, 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
     min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  /* Custom thin dark scrollbars */
+  html.dark body {
+    background-color: #1a1a1e;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  }
+
+  /* Custom neutral scrollbars (Light + Discord Dark) */
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b0f19;
+    background: #f4f4f5;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1e293b;
+    background: #d4d4d8;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #334155;
+    background: #a1a1aa;
+  }
+
+  html.dark ::-webkit-scrollbar-track {
+    background: #1a1a1e;
+  }
+  html.dark ::-webkit-scrollbar-thumb {
+    background: #35373c;
+  }
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background: #4e5058;
   }
 }
 
-/* Hide scrollbar for clean horizontal pill scrolling on small phones */
+/* Hide scrollbar for clean horizontal tab bar on narrow phones */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -52,7 +86,7 @@
   display: none;
 }
 
-/* Custom Range Slider (smooth & tactile) */
+/* Precision Lab Range Slider (Light + Discord Dark) */
 input[type="range"].pe-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -63,46 +97,68 @@ input[type="range"].pe-slider {
 input[type="range"].pe-slider::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(6, 182, 212, 0.35), rgba(30, 41, 59, 0.95));
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.26), #e4e4e7);
+  border: 1px solid #d4d4d8;
+}
+
+html.dark input[type="range"].pe-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.35), #2e3036);
+  border: 1px solid #3c3e45;
 }
 
 input[type="range"].pe-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -7px;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 2.5px solid #06b6d4;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2), 0 2px 8px rgba(0, 0, 0, 0.5);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  background: #ffffff;
+  border: 2.5px solid #18181b;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.18), 0 0 0 3px rgba(24, 24, 27, 0.06);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html.dark input[type="range"].pe-slider::-webkit-slider-thumb {
+  background: #f2f3f5;
+  border: 2.5px solid #f97316;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(249, 115, 22, 0.2);
 }
 
 input[type="range"].pe-slider::-webkit-slider-thumb:hover {
   transform: scale(1.12);
-  box-shadow: 0 0 0 5px rgba(6, 182, 212, 0.28), 0 2px 10px rgba(0, 0, 0, 0.6);
+  border-color: #ea580c;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.24), 0 0 0 5px rgba(234, 88, 12, 0.12);
 }
 
 input[type="range"].pe-slider::-moz-range-track {
   height: 6px;
   border-radius: 9999px;
-  background: #1e293b;
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: #e4e4e7;
+  border: 1px solid #d4d4d8;
+}
+
+html.dark input[type="range"].pe-slider::-moz-range-track {
+  background: #2e3036;
+  border: 1px solid #3c3e45;
 }
 
 input[type="range"].pe-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 2.5px solid #06b6d4;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2), 0 2px 8px rgba(0, 0, 0, 0.5);
-  transition: transform 0.12s ease;
+  background: #ffffff;
+  border: 2.5px solid #18181b;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.18);
+  transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
-/* Remove default number input spin buttons for cleaner UI */
+html.dark input[type="range"].pe-slider::-moz-range-thumb {
+  background: #f2f3f5;
+  border: 2.5px solid #f97316;
+}
+
+/* Remove default number input spinners */
 input[type="number"].no-spinner::-webkit-outer-spin-button,
 input[type="number"].no-spinner::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -117,13 +173,13 @@ input[type="number"].no-spinner {
   font-variant-numeric: tabular-nums;
 }
 
-/* Crosshair styling inside 3D viewports */
+/* High-contrast Crosshair (Light Studio + Discord Dark Studio) */
 .pe-crosshair {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 15;
@@ -133,16 +189,21 @@ input[type="number"].no-spinner {
 .pe-crosshair::after {
   content: "";
   position: absolute;
-  background: var(--ch-color, #ffffff);
+  background: var(--ch-color, #18181b);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.92), 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+html.dark .pe-crosshair::before,
+html.dark .pe-crosshair::after {
   box-shadow: 0 0 3px rgba(0, 0, 0, 0.95), 0 0 1px rgba(0, 0, 0, 1);
-  transition: background-color 0.1s ease, transform 0.1s ease;
 }
 
 .pe-crosshair::before {
   top: 50%;
   left: 2px;
   right: 2px;
-  height: 1.5px;
+  height: 2px;
   transform: translateY(-50%);
 }
 
@@ -150,7 +211,7 @@ input[type="number"].no-spinner {
   left: 50%;
   top: 2px;
   bottom: 2px;
-  width: 1.5px;
+  width: 2px;
   transform: translateX(-50%);
 }
 
@@ -158,22 +219,112 @@ input[type="number"].no-spinner {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 3px;
-  height: 3px;
+  width: 4px;
+  height: 4px;
   border-radius: 9999px;
   transform: translate(-50%, -50%);
-  background: var(--ch-color, #ffffff);
+  background: var(--ch-color, #18181b);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95);
+}
+
+html.dark .pe-crosshair .pe-crosshair-dot {
   box-shadow: 0 0 3px rgba(0, 0, 0, 0.95);
 }
 
 .pe-crosshair.is-locked-target::before,
 .pe-crosshair.is-locked-target::after,
 .pe-crosshair.is-locked-target .pe-crosshair-dot {
-  background: #4ade80;
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.85), 0 0 2px rgba(0, 0, 0, 1);
+  background: #10b981;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95), 0 0 10px rgba(16, 185, 129, 0.7);
 }
 
-/* Subtle animated toast */
+html.dark .pe-crosshair.is-locked-target::before,
+html.dark .pe-crosshair.is-locked-target::after,
+html.dark .pe-crosshair.is-locked-target .pe-crosshair-dot {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.85), 0 0 2px rgba(0, 0, 0, 1);
+}
+
+/* Frosted Lab HUD (Light + Discord Dark) */
+.pe-hud-glass {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(228, 228, 231, 0.95);
+  box-shadow: 0 4px 16px rgba(24, 24, 27, 0.08);
+}
+
+html.dark .pe-hud-glass {
+  background: rgba(26, 26, 30, 0.86);
+  border: 1px solid rgba(60, 62, 69, 0.85);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Smooth Purposeful Animations */
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-panel-enter {
+  animation: tabFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dropdown-enter {
+  animation: dropdownIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-enter {
+  animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes valuePop {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.7;
+  }
+  60% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.value-pop {
+  animation: valuePop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @keyframes toastIn {
   from {
     opacity: 0;
@@ -189,10 +340,12 @@ input[type="number"].no-spinner {
   animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Subtle glass HUD badge */
-.pe-hud-glass {
-  background: rgba(11, 15, 25, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+@media (prefers-reduced-motion: reduce) {
+  .tab-panel-enter,
+  .dropdown-enter,
+  .modal-enter,
+  .value-pop,
+  .toast-enter {
+    animation: none !important;
+  }
 }

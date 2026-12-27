@@ -1,6 +1,6 @@
 /**
- * Pergeseran (PE-Lab) — Sidebar / Panel Profil Pemain & Multi-Game Normalizer
- * Mendukung 13 game dengan Searchable Game Picker & input koma desimal ramah Indonesia.
+ * Pergeseran (PE-Lab) — Sidebar / Panel Profil Pemain (Clean Light Mode)
+ * Dilengkapi Searchable Game Picker (13 game) & Custom Preset Popover yang rapi (anti kepotong!).
  */
 
 import {
@@ -8,6 +8,7 @@ import {
   DPI_MIN,
   formatCm,
   formatEdpi,
+  GAMES,
   parsePositiveDecimal,
   SENS_MAX,
   SENS_MIN,
@@ -27,6 +28,20 @@ export class ProfilesUIController {
       ratioBanner: document.getElementById('profiles-ratio-banner'),
     };
     this.pickers = [];
+    this.openPresetProfileId = null;
+
+    this._onDocClick = (e) => {
+      if (this.openPresetProfileId && !e.target.closest('[data-preset-wrap]')) {
+        this._closeAllPresetMenus();
+      }
+    };
+    this._onDocKeydown = (e) => {
+      if (e.key === 'Escape' && this.openPresetProfileId) {
+        this._closeAllPresetMenus();
+      }
+    };
+    document.addEventListener('click', this._onDocClick);
+    document.addEventListener('keydown', this._onDocKeydown);
 
     this._bindTopActions();
     this.renderFull();
@@ -53,6 +68,16 @@ export class ProfilesUIController {
     this.pickers = [];
   }
 
+  _closeAllPresetMenus() {
+    this.openPresetProfileId = null;
+    this.el.list?.querySelectorAll('[data-preset-menu]').forEach((menu) => {
+      menu.classList.add('hidden');
+    });
+    this.el.list?.querySelectorAll('[data-preset-trigger]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
   syncWithStore(_state, computedProfiles, reason) {
     if (reason === 'profiles-value') {
       this._patchReadouts(computedProfiles);
@@ -66,6 +91,7 @@ export class ProfilesUIController {
   renderFull() {
     if (!this.el.list) return;
     this._destroyPickers();
+    this.openPresetProfileId = null;
 
     const profiles = store.getComputedProfiles();
     const canAdd = profiles.length < MAX_PROFILES;
@@ -94,16 +120,27 @@ export class ProfilesUIController {
   }
 
   _renderCardHtml(p, idx, canDelete) {
-    const presetOptions = PRO_PRESETS.map(
-      (pr, i) => `<option value="${i}">${this._escapeHtml(pr.label)}</option>`,
-    ).join('');
+    const presetItems = PRO_PRESETS.map((pr, i) => {
+      const g = GAMES[pr.game] || GAMES.cs2;
+      return `
+        <button
+          type="button"
+          data-preset-pick="${p.id}"
+          data-preset-idx="${i}"
+          class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-zinc-100 dark:hover:bg-[#2b2d31] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+        >
+          <span class="text-xs font-semibold text-zinc-800 dark:text-[#f2f3f5] truncate">${this._escapeHtml(pr.label)}</span>
+          <span class="text-[10px] font-mono text-zinc-500 dark:text-[#949ba4] shrink-0">${g.shortName} • ${pr.dpi}</span>
+        </button>
+      `;
+    }).join('');
 
     const swatches = ACCENT_COLORS.map((c) => {
       const active = c.hex.toLowerCase() === p.color.toLowerCase();
       return `
         <button
           type="button"
-          class="w-5 h-5 rounded-full transition-transform hover:scale-110 focus:outline-none cursor-pointer ${active ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111827] scale-105' : 'opacity-65 hover:opacity-100'}"
+          class="w-5 h-5 rounded-full transition-transform duration-150 hover:scale-115 focus:outline-none cursor-pointer ${active ? 'ring-2 ring-zinc-900 dark:ring-[#f2f3f5] ring-offset-2 ring-offset-white dark:ring-offset-[#222327] scale-110' : 'opacity-75 hover:opacity-100'}"
           style="background-color: ${c.hex};"
           title="Warna ${c.name}"
           aria-label="Pilih warna ${c.name}"
@@ -113,20 +150,17 @@ export class ProfilesUIController {
       `;
     }).join('');
 
-    // Format sens tanpa noise trailing zero berlebih
     const sensValStr = Number(p.sens.toFixed(6)).toString();
 
     return `
       <div
-        class="rounded-2xl bg-[#111827] border border-slate-800/90 p-4 relative transition-colors hover:border-slate-700/90"
+        class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] p-4 relative shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-zinc-300 dark:hover:border-[#43464e] hover:shadow-sm transition-all"
         data-profile-card="${p.id}"
       >
-        <!-- Garis warna aksen di sisi kiri (tanpa overflow-hidden agar dropdown game tidak terpotong) -->
-        <div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl" style="background-color: ${p.color};" data-card-accent="${p.id}"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-1.5 rounded-l-2xl" style="background-color: ${p.color};" data-card-accent="${p.id}"></div>
 
-        <!-- Baris atas: Nama + Preset + Hapus -->
         <div class="flex items-center gap-2 pl-2.5 mb-3">
-          <span class="text-[11px] font-mono font-bold text-slate-500 shrink-0">#${idx + 1}</span>
+          <span class="text-[11px] font-mono font-bold text-zinc-400 dark:text-[#80848e] shrink-0">#${idx + 1}</span>
           <input
             type="text"
             value="${this._escapeAttr(p.name)}"
@@ -134,18 +168,31 @@ export class ProfilesUIController {
             placeholder="Nama pemain..."
             aria-label="Nama pemain ${idx + 1}"
             data-input-name="${p.id}"
-            class="flex-1 min-w-0 bg-transparent text-sm font-bold text-white placeholder-slate-500 border-b border-transparent hover:border-slate-700 focus:border-cyan-500 focus:outline-none py-0.5 transition-colors"
+            class="flex-1 min-w-0 bg-transparent text-sm font-bold text-zinc-900 dark:text-[#f2f3f5] placeholder-zinc-400 dark:placeholder-[#80848e] border-b border-transparent hover:border-zinc-300 dark:hover:border-[#43464e] focus:border-zinc-900 dark:focus:border-orange-500 focus:outline-none py-0.5 transition-colors"
           />
 
-          <select
-            aria-label="Pilih preset pro untuk pemain ${idx + 1}"
-            title="Isi cepat pakai preset pro"
-            data-preset-select="${p.id}"
-            class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-400 hover:text-cyan-300 hover:border-slate-700 cursor-pointer focus:outline-none text-center shrink-0"
-          >
-            <option value="" selected>⚡</option>
-            ${presetOptions}
-          </select>
+          <div class="relative shrink-0" data-preset-wrap>
+            <button
+              type="button"
+              data-preset-trigger="${p.id}"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              title="Pilih preset pro player"
+              class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#2b2d31] dark:hover:bg-[#35373c] border border-zinc-200 dark:border-[#383a40] text-[11px] font-semibold text-zinc-700 hover:text-zinc-900 dark:text-[#dbdee1] dark:hover:text-white transition-colors cursor-pointer"
+            >
+              <svg class="w-3 h-3 text-orange-600 dark:text-orange-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+              <span>Preset</span>
+            </button>
+            <div
+              data-preset-menu="${p.id}"
+              class="hidden absolute right-0 mt-1.5 w-60 z-50 rounded-xl bg-white dark:bg-[#1e1f22] border border-zinc-200 dark:border-[#35373c] shadow-xl shadow-zinc-900/12 dark:shadow-black/50 p-1.5 max-h-64 overflow-y-auto"
+            >
+              <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e] border-b border-zinc-100 dark:border-[#2e3036] mb-1">
+                Isi Cepat Preset Pro
+              </div>
+              ${presetItems}
+            </div>
+          </div>
 
           ${
             canDelete
@@ -155,55 +202,53 @@ export class ProfilesUIController {
               data-delete-btn="${p.id}"
               title="Hapus profil ini"
               aria-label="Hapus profil ${this._escapeAttr(p.name)}"
-              class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              class="w-7 h-7 rounded-lg bg-zinc-100 hover:bg-rose-50 dark:bg-[#2b2d31] dark:hover:bg-rose-500/15 border border-zinc-200 hover:border-rose-200 dark:border-[#383a40] dark:hover:border-rose-500/35 text-zinc-500 hover:text-rose-600 dark:text-[#949ba4] dark:hover:text-rose-400 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             >
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
           `
               : ''
           }
         </div>
 
-        <!-- Pilih warna aksen -->
         <div class="flex items-center justify-between pl-2.5 mb-3.5">
-          <span class="text-[11px] font-medium text-slate-500">Warna Aksen</span>
+          <span class="text-[11px] font-medium text-zinc-500 dark:text-[#949ba4]">Warna Aksen</span>
           <div class="flex items-center gap-2">
             ${swatches}
           </div>
         </div>
 
-        <!-- Input Game (Searchable Picker), DPI, Sens -->
         <div class="space-y-3 pl-2.5 mb-3.5">
           <div>
-            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Game (13 Pilihan)</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#949ba4] mb-1">Game (13 Pilihan)</label>
             <div data-game-picker="${p.id}"></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Mouse DPI</label>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#949ba4] mb-1">Mouse DPI</label>
               <input
                 type="text"
                 inputmode="numeric"
                 value="${p.dpi}"
                 data-input-dpi="${p.id}"
-                class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 text-xs font-mono font-semibold text-white px-3 py-2 focus:border-cyan-500 focus:outline-none transition-colors tabular-nums"
+                class="w-full rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] text-xs font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] px-3 py-2 focus:bg-white dark:focus:bg-[#16171a] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none transition-all tabular-nums"
               />
             </div>
 
             <div>
-              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">In-Game Sens</label>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#949ba4] mb-1">In-Game Sens</label>
               <div class="relative">
                 <input
                   type="text"
                   inputmode="decimal"
                   value="${sensValStr}"
                   data-input-sens="${p.id}"
-                  class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 text-xs font-mono font-semibold text-white px-3 py-2 ${p.gameInfo.unit ? 'pr-7' : ''} focus:border-cyan-500 focus:outline-none transition-colors tabular-nums"
+                  class="w-full rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] text-xs font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] px-3 py-2 ${p.gameInfo.unit ? 'pr-7' : ''} focus:bg-white dark:focus:bg-[#16171a] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none transition-all tabular-nums"
                 />
                 ${
                   p.gameInfo.unit
-                    ? `<span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 pointer-events-none">${p.gameInfo.unit}</span>`
+                    ? `<span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-zinc-500 dark:text-[#949ba4] pointer-events-none">${p.gameInfo.unit}</span>`
                     : ''
                 }
               </div>
@@ -211,18 +256,17 @@ export class ProfilesUIController {
           </div>
         </div>
 
-        <!-- Hasil Kalkulasi Real-Time: cm/360° & eDPI -->
         <div class="pl-2.5 space-y-2.5">
-          <div class="rounded-xl bg-[#0b0f19] border border-slate-800/80 px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="rounded-xl bg-zinc-50 dark:bg-[#1a1a1e] border border-zinc-200/90 dark:border-[#303238] px-3 py-2.5 flex items-center justify-between gap-2">
             <div>
-              <div class="text-[10px] uppercase tracking-wider text-slate-500">Jarak 360°</div>
-              <div class="font-mono text-base font-bold text-white tabular-nums" data-out-cm="${p.id}">
-                ${formatCm(p.cm360)} <span class="text-xs font-medium text-slate-400">cm</span>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-[#949ba4]">Jarak 360°</div>
+              <div class="font-mono text-base font-extrabold text-zinc-900 dark:text-[#f2f3f5] tabular-nums" data-out-cm="${p.id}">
+                ${formatCm(p.cm360)} <span class="text-xs font-semibold text-zinc-500 dark:text-[#949ba4]">cm</span>
               </div>
             </div>
             <div class="text-right">
-              <div class="text-[10px] uppercase tracking-wider text-slate-500">eDPI (${p.gameInfo.shortName})</div>
-              <div class="font-mono text-sm font-semibold text-slate-300 tabular-nums" data-out-edpi="${p.id}">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-[#949ba4]">eDPI (${p.gameInfo.shortName})</div>
+              <div class="font-mono text-sm font-bold text-zinc-700 dark:text-[#dbdee1] tabular-nums" data-out-edpi="${p.id}">
                 ${formatEdpi(p.edpi)}
               </div>
             </div>
@@ -230,13 +274,13 @@ export class ProfilesUIController {
 
           <div class="flex items-center justify-between gap-2 text-[11px]">
             <span
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-800/80 text-slate-200 font-medium shrink-0"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-[#2b2d31] border border-zinc-200/80 dark:border-[#383a40] text-zinc-800 dark:text-[#f2f3f5] font-semibold shrink-0"
               data-out-nick="${p.id}"
               title="${this._escapeAttr(p.nickname.desc)}"
             >
               ${p.nickname.emoji} ${p.nickname.label}
             </span>
-            <span class="text-slate-500 truncate" data-out-equiv="${p.id}">${this._escapeHtml(p.equivalent)}</span>
+            <span class="text-zinc-500 dark:text-[#949ba4] truncate" data-out-equiv="${p.id}">${this._escapeHtml(p.equivalent)}</span>
           </div>
         </div>
       </div>
@@ -277,7 +321,7 @@ export class ProfilesUIController {
       });
     });
 
-    // Input DPI (mendukung angka bersih)
+    // Input DPI
     this.el.list.querySelectorAll('[data-input-dpi]').forEach((input) => {
       const id = input.getAttribute('data-input-dpi');
       input.addEventListener('input', (e) => {
@@ -294,7 +338,7 @@ export class ProfilesUIController {
       });
     });
 
-    // Input Sens (ramah koma desimal Indonesia ',' -> '.')
+    // Input Sens (ramah koma desimal Indonesia)
     this.el.list.querySelectorAll('[data-input-sens]').forEach((input) => {
       const id = input.getAttribute('data-input-sens');
       input.addEventListener('input', (e) => {
@@ -320,16 +364,39 @@ export class ProfilesUIController {
       });
     });
 
-    // Preset Cepat
-    this.el.list.querySelectorAll('[data-preset-select]').forEach((select) => {
-      const id = select.getAttribute('data-preset-select');
-      select.addEventListener('change', (e) => {
-        const idx = parseInt(e.target.value, 10);
+    // Custom Preset Popover Toggle
+    this.el.list.querySelectorAll('[data-preset-trigger]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-preset-trigger');
+        const menu = this.el.list?.querySelector(`[data-preset-menu="${id}"]`);
+        if (!menu) return;
+
+        const isAlreadyOpen = this.openPresetProfileId === id;
+        this._closeAllPresetMenus();
+
+        if (!isAlreadyOpen) {
+          this.openPresetProfileId = id;
+          menu.classList.remove('hidden');
+          menu.classList.remove('dropdown-enter');
+          void menu.offsetWidth;
+          menu.classList.add('dropdown-enter');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    // Pilih Item Preset
+    this.el.list.querySelectorAll('[data-preset-pick]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-preset-pick');
+        const idx = parseInt(btn.getAttribute('data-preset-idx'), 10);
+        this._closeAllPresetMenus();
         if (!Number.isNaN(idx) && PRO_PRESETS[idx]) {
           store.applyPreset(id, PRO_PRESETS[idx]);
           this.onToast(`Preset "${PRO_PRESETS[idx].label}" dipasang!`);
         }
-        e.target.value = '';
       });
     });
 
@@ -346,7 +413,7 @@ export class ProfilesUIController {
     for (const p of computedProfiles) {
       const cmEl = this.el.list?.querySelector(`[data-out-cm="${p.id}"]`);
       if (cmEl) {
-        cmEl.innerHTML = `${formatCm(p.cm360)} <span class="text-xs font-medium text-slate-400">cm</span>`;
+        cmEl.innerHTML = `${formatCm(p.cm360)} <span class="text-xs font-semibold text-zinc-500 dark:text-[#949ba4]">cm</span>`;
       }
       const edpiEl = this.el.list?.querySelector(`[data-out-edpi="${p.id}"]`);
       if (edpiEl) {
@@ -373,16 +440,16 @@ export class ProfilesUIController {
     const ratio = slowest.cm360 / fastest.cm360;
 
     if (ratio < 1.03) {
-      this.el.ratioBanner.innerHTML = `<span class="text-slate-300">Sensitivitas fisik <strong class="text-cyan-300">nyaris identik</strong> (${formatCm(fastest.cm360)} cm/360°)!</span>`;
+      this.el.ratioBanner.innerHTML = `<span class="text-zinc-600 dark:text-[#b5bac1]">Sensitivitas fisik <strong class="text-zinc-900 dark:text-[#f2f3f5]">nyaris identik</strong> (${formatCm(fastest.cm360)} cm/360°)!</span>`;
       return;
     }
 
     this.el.ratioBanner.innerHTML = `
-      <span class="text-slate-400">Selisih:</span>
-      <strong class="text-white">${this._escapeHtml(fastest.name)}</strong>
-      <span class="font-mono font-bold text-cyan-300">${ratio.toFixed(2)}×</span>
-      <span class="text-slate-400">lebih cepat dari</span>
-      <strong class="text-white">${this._escapeHtml(slowest.name)}</strong>
+      <span class="text-zinc-500 dark:text-[#949ba4]">Selisih:</span>
+      <strong class="text-zinc-900 dark:text-[#f2f3f5]">${this._escapeHtml(fastest.name)}</strong>
+      <span class="font-mono font-bold text-orange-600 dark:text-orange-400">${ratio.toFixed(2)}×</span>
+      <span class="text-zinc-500 dark:text-[#949ba4]">lebih cepat dari</span>
+      <strong class="text-zinc-900 dark:text-[#f2f3f5]">${this._escapeHtml(slowest.name)}</strong>
     `;
   }
 

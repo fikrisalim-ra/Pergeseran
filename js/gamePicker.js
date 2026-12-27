@@ -1,6 +1,6 @@
 /**
- * Pergeseran (PE-Lab) — Reusable Searchable Game Picker
- * Dropdown ringan dengan pencarian real-time (mendukung nama & alias game) + navigasi keyboard.
+ * Pergeseran (PE-Lab) — Reusable Searchable Game Picker (Clean Light Mode)
+ * Dropdown ringan dengan pencarian real-time, animasi dropdown halus, & navigasi keyboard.
  */
 
 import { GAME_LIST, GAMES } from './math.js';
@@ -51,17 +51,17 @@ export class GamePicker {
     this.root = document.createElement('div');
     this.root.className = 'relative w-full';
 
-    const padClass = this.compact ? 'px-2.5 py-2 text-xs' : 'px-3.5 py-2.5 text-sm';
+    const padClass = this.compact ? 'px-3 py-2 text-xs' : 'px-3.5 py-2.5 text-sm';
 
     this.triggerBtn = document.createElement('button');
     this.triggerBtn.type = 'button';
     this.triggerBtn.setAttribute('aria-haspopup', 'listbox');
     this.triggerBtn.setAttribute('aria-expanded', 'false');
     this.triggerBtn.setAttribute('aria-label', this.ariaLabel);
-    this.triggerBtn.className = `w-full rounded-xl bg-[#0b0f19] border border-slate-800 hover:border-slate-700 focus:border-cyan-500 focus:outline-none ${padClass} text-left flex items-center justify-between gap-2 transition-colors cursor-pointer`;
+    this.triggerBtn.className = `w-full rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 hover:border-zinc-400 dark:border-[#35373c] dark:hover:border-[#4e5058] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none ${padClass} text-left flex items-center justify-between gap-2 transition-all cursor-pointer`;
 
     this.triggerLabel = document.createElement('span');
-    this.triggerLabel.className = 'font-medium text-slate-100 truncate';
+    this.triggerLabel.className = 'font-semibold text-zinc-900 dark:text-[#f2f3f5] truncate';
 
     this.triggerMeta = document.createElement('span');
     this.triggerMeta.className = 'flex items-center gap-1.5 shrink-0';
@@ -71,18 +71,18 @@ export class GamePicker {
 
     this.popover = document.createElement('div');
     this.popover.className =
-      'hidden absolute left-0 right-0 mt-1.5 z-50 rounded-xl bg-[#0e1526] border border-slate-700/90 shadow-2xl shadow-black/80 overflow-hidden';
+      'hidden absolute left-0 right-0 mt-1.5 z-50 rounded-xl bg-white dark:bg-[#1e1f22] border border-zinc-200 dark:border-[#35373c] shadow-xl shadow-zinc-900/10 dark:shadow-black/50 overflow-hidden';
 
     // Search header
     const searchWrap = document.createElement('div');
-    searchWrap.className = 'p-2 border-b border-slate-800 bg-[#0b0f19]/90';
+    searchWrap.className = 'p-2 border-b border-zinc-200 dark:border-[#313339] bg-zinc-50 dark:bg-[#16171a]';
 
     this.searchInput = document.createElement('input');
     this.searchInput.type = 'text';
     this.searchInput.placeholder = 'Cari game... (CS2, Valo, R6, Tarkov)';
     this.searchInput.autocomplete = 'off';
     this.searchInput.className =
-      'w-full rounded-lg bg-[#111827] border border-slate-800 focus:border-cyan-500 focus:outline-none px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500';
+      'w-full rounded-lg bg-white dark:bg-[#222327] border border-zinc-300 dark:border-[#383a40] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-2.5 py-1.5 text-xs text-zinc-900 dark:text-[#f2f3f5] placeholder-zinc-400 dark:placeholder-[#80848e]';
     searchWrap.appendChild(this.searchInput);
 
     this.listEl = document.createElement('div');
@@ -142,10 +142,10 @@ export class GamePicker {
     this.triggerMeta.innerHTML = `
       ${
         !this.compact
-          ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-400">yaw ${game.yaw}</span>`
+          ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-[#2b2d31] text-zinc-600 dark:text-[#b5bac1]">yaw ${game.yaw}</span>`
           : ''
       }
-      <svg class="w-4 h-4 text-slate-400 transition-transform ${this.isOpen ? 'rotate-180 text-cyan-400' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      <svg class="w-4 h-4 text-zinc-500 dark:text-[#949ba4] transition-transform duration-150 ${this.isOpen ? 'rotate-180 text-zinc-900 dark:text-[#f2f3f5]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     `;
   }
 
@@ -164,7 +164,7 @@ export class GamePicker {
     this.filteredGames = this._filterGames();
     if (this.filteredGames.length === 0) {
       this.listEl.innerHTML = `
-        <div class="px-3 py-4 text-center text-xs text-slate-500">
+        <div class="px-3 py-4 text-center text-xs text-zinc-500">
           Game "${escapeHtml(this.query)}" nggak ketemu.
         </div>
       `;
@@ -180,10 +180,10 @@ export class GamePicker {
         const isSelected = g.id === this.value;
         const isHighlighted = idx === this.highlightIdx;
         const rowClass = isSelected
-          ? 'bg-cyan-500/15 text-cyan-200 border border-cyan-500/35'
+          ? 'bg-zinc-900 dark:bg-[#35373c] text-white'
           : isHighlighted
-            ? 'bg-slate-800/90 text-white border border-transparent'
-            : 'text-slate-300 hover:bg-slate-800/70 hover:text-white border border-transparent';
+            ? 'bg-zinc-100 dark:bg-[#2b2d31] text-zinc-900 dark:text-[#f2f3f5]'
+            : 'text-zinc-700 dark:text-[#dbdee1] hover:bg-zinc-100 dark:hover:bg-[#2b2d31] hover:text-zinc-900 dark:hover:text-white';
 
         return `
           <button
@@ -195,10 +195,10 @@ export class GamePicker {
           >
             <span class="text-xs font-medium truncate">${escapeHtml(g.name)}</span>
             <span class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-mono text-slate-500">${g.yaw}${g.unit ? ` (${g.unit})` : ''}</span>
+              <span class="text-[10px] font-mono ${isSelected ? 'text-zinc-300 dark:text-[#b5bac1]' : 'text-zinc-400 dark:text-[#80848e]'}">${g.yaw}${g.unit ? ` (${g.unit})` : ''}</span>
               ${
                 isSelected
-                  ? `<svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+                  ? `<svg class="w-3.5 h-3.5 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
                   : ''
               }
             </span>
@@ -217,7 +217,6 @@ export class GamePicker {
   }
 
   open() {
-    // Tutup picker lain yang sedang terbuka agar tidak tumpang tindih
     for (const other of openPickers) {
       if (other !== this) other.close();
     }
@@ -233,6 +232,9 @@ export class GamePicker {
     );
 
     this.popover.classList.remove('hidden');
+    this.popover.classList.remove('dropdown-enter');
+    void this.popover.offsetWidth;
+    this.popover.classList.add('dropdown-enter');
     this.triggerBtn.setAttribute('aria-expanded', 'true');
     this._renderTrigger();
     this._renderOptions();

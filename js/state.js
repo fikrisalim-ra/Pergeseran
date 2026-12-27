@@ -5,12 +5,12 @@
 import { computeProfileStats, GAMES, sanitizeDpi, sanitizeSens } from './math.js';
 
 export const ACCENT_COLORS = [
-  { id: 'cyan', name: 'Cyan', hex: '#06b6d4', soft: 'rgba(6, 182, 212, 0.16)' },
-  { id: 'rose', name: 'Rose', hex: '#f43f5e', soft: 'rgba(244, 63, 94, 0.16)' },
-  { id: 'amber', name: 'Amber', hex: '#f59e0b', soft: 'rgba(245, 158, 11, 0.16)' },
-  { id: 'emerald', name: 'Emerald', hex: '#10b981', soft: 'rgba(16, 185, 129, 0.16)' },
-  { id: 'violet', name: 'Violet', hex: '#a855f7', soft: 'rgba(168, 85, 247, 0.16)' },
-  { id: 'sky', name: 'Sky', hex: '#38bdf8', soft: 'rgba(56, 189, 248, 0.16)' },
+  { id: 'emerald', name: 'Emerald', hex: '#059669', soft: 'rgba(5, 150, 105, 0.12)' },
+  { id: 'rose', name: 'Rose', hex: '#E11D48', soft: 'rgba(225, 29, 72, 0.12)' },
+  { id: 'amber', name: 'Amber', hex: '#D97706', soft: 'rgba(217, 119, 6, 0.12)' },
+  { id: 'violet', name: 'Violet', hex: '#7C3AED', soft: 'rgba(124, 58, 237, 0.12)' },
+  { id: 'orange', name: 'Coral', hex: '#EA580C', soft: 'rgba(234, 88, 12, 0.12)' },
+  { id: 'teal', name: 'Teal', hex: '#0D9488', soft: 'rgba(13, 148, 136, 0.12)' },
 ];
 
 export const PRO_PRESETS = [
@@ -27,10 +27,19 @@ export const PRO_PRESETS = [
 ];
 
 const EXTRA_TEMPLATES = [
-  { name: 'Valo Balanced', game: 'valorant', dpi: 800, sens: 0.4, color: '#f59e0b' },
-  { name: 'OW2 Lincah', game: 'ow2', dpi: 1600, sens: 4.5, color: '#10b981' },
-  { name: 'Apex Flick', game: 'apex', dpi: 1200, sens: 1.4, color: '#a855f7' },
+  { name: 'Valo Balanced', game: 'valorant', dpi: 800, sens: 0.4, color: '#D97706' },
+  { name: 'OW2 Lincah', game: 'ow2', dpi: 1600, sens: 4.5, color: '#7C3AED' },
+  { name: 'Apex Flick', game: 'apex', dpi: 1200, sens: 1.4, color: '#EA580C' },
 ];
+
+const LEGACY_COLOR_MAP = {
+  '#06b6d4': '#059669',
+  '#f43f5e': '#E11D48',
+  '#f59e0b': '#D97706',
+  '#10b981': '#059669',
+  '#a855f7': '#7C3AED',
+  '#38bdf8': '#0D9488',
+};
 
 const STORAGE_KEY = 'pe_lab_pergeseran_state_v1';
 
@@ -47,7 +56,7 @@ function createDefaultProfiles() {
       game: 'cs2',
       dpi: 2100,
       sens: 1.6,
-      color: '#06b6d4', // Cyan
+      color: '#059669', // Emerald
     },
     {
       id: 'p2',
@@ -55,9 +64,17 @@ function createDefaultProfiles() {
       game: 'cs2',
       dpi: 800,
       sens: 1.0,
-      color: '#f43f5e', // Rose
+      color: '#E11D48', // Rose
     },
   ];
+}
+
+function normalizeColor(hex, idx) {
+  if (typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex)) {
+    const mapped = LEGACY_COLOR_MAP[hex.toLowerCase()];
+    return mapped || hex;
+  }
+  return ACCENT_COLORS[idx % ACCENT_COLORS.length].hex;
 }
 
 function validateProfileArray(rawProfiles) {
@@ -68,10 +85,7 @@ function validateProfileArray(rawProfiles) {
     game: GAMES[p.game] ? p.game : 'cs2',
     dpi: sanitizeDpi(p.dpi),
     sens: sanitizeSens(p.sens),
-    color:
-      typeof p.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.color)
-        ? p.color
-        : ACCENT_COLORS[idx % ACCENT_COLORS.length].hex,
+    color: normalizeColor(p.color, idx),
   }));
 }
 

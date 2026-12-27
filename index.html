@@ -1,24 +1,33 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pergeseran — Simulator & Konverter Sensitivitas Mouse FPS | PE-Lab</title>
-  <meta
-    name="description"
-    content="Simulator visual & konverter sensitivitas mouse FPS 100% client-side dari PE-Lab untuk 13 game (CS2, Valorant, Apex Legends, Overwatch 2, COD, Fortnite, R6 Siege, Marvel Rivals, dll)."
-  />
+  <meta name="description"
+    content="Simulator visual & konverter sensitivitas mouse FPS 100% client-side dari PE-Lab untuk 13 game (CS2, Valorant, Apex Legends, Overwatch 2, COD, Fortnite, R6 Siege, Marvel Rivals, dll)." />
   <link rel="icon" type="image/png" href="./Assets/pergeseran.png" />
+
+  <!-- Anti-FOUC Theme Init (Clean Light ↔ Discord Dark) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('pe_lab_pergeseran_theme_v1');
+        var isDark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      } catch (e) { }
+    })();
+  </script>
 
   <!-- Fonts: Plus Jakarta Sans + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
 
-  <!-- Compiled Tailwind CSS + PE-Lab styles (siap GitHub Pages tanpa build ulang) -->
+  <!-- Compiled Tailwind CSS (Clean Light + Discord Dark) -->
   <link rel="stylesheet" href="./css/styles.css" />
 
   <!-- Three.js ESM Importmap -->
@@ -30,79 +39,99 @@
     }
   </script>
 </head>
-<body class="bg-[#0b0f19] text-slate-200 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
-  <!-- ================= HEADER ================= -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0b0f19]/90 backdrop-blur-md">
-    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
+
+<body
+  class="bg-[#f6f7f8] dark:bg-[#1a1a1e] text-zinc-900 dark:text-[#f2f3f5] antialiased selection:bg-orange-500/20 selection:text-orange-900 dark:selection:text-orange-200">
+  <!-- ================= HEADER (CLEAN LIGHT ↔ DISCORD DARK) ================= -->
+  <header
+    class="sticky top-0 z-40 border-b border-zinc-200/90 dark:border-[#2e3036] bg-white/90 dark:bg-[#1a1a1e]/92 backdrop-blur-md">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
       <!-- Brand Logo & Link PE-Lab -->
       <div class="flex items-center gap-3.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[#111827] border border-slate-800 flex items-center justify-center p-1.5 shrink-0 shadow-inner">
-          <img
-            src="./Assets/pergeseran-transparan.png"
-            alt="Logo Pergeseran"
-            class="w-full h-full object-contain"
-          />
+        <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 shadow-sm ring-1 ring-zinc-900/10 dark:ring-white/10">
+          <img src="./Assets/pergeseran.png" alt="Logo Pergeseran" class="w-full h-full object-cover" />
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2.5">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-zinc-900 dark:text-[#f2f3f5] truncate">
               Pergeseran
             </h1>
-            <a
-              href="https://fikrisalim-ra.github.io/PE-LAB/"
-              target="_blank"
-              rel="noopener noreferrer"
+            <a href="https://fikrisalim-ra.github.io/PE-LAB/" target="_blank" rel="noopener noreferrer"
               title="Buka portal PE-Lab"
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/50 text-[11px] font-mono font-bold text-cyan-300 transition-colors shrink-0"
-            >
-              <img
-                src="./Assets/Mornye-PE-Lab.avif"
-                alt="PE-Lab"
-                class="w-3.5 h-3.5 object-contain rounded-xs"
-              />
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-100 hover:bg-zinc-900 dark:bg-[#222327] dark:hover:bg-[#35373c] border border-zinc-200 hover:border-zinc-900 dark:border-[#32343a] dark:hover:border-[#4e5058] text-[11px] font-mono font-bold text-zinc-700 hover:text-white dark:text-[#dbdee1] dark:hover:text-white transition-all shrink-0">
+              <img src="./Assets/Mornye-PE-Lab.avif" alt="PE-Lab" class="w-3.5 h-3.5 object-contain rounded-xs" />
               <span>PE-Lab</span>
-              <svg class="w-3 h-3 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              <svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
             </a>
           </div>
-          <p class="text-xs text-slate-400 truncate hidden md:block">
+          <p class="text-xs text-zinc-500 dark:text-[#949ba4] truncate hidden md:block">
             Simulator &amp; Konverter Sensitivitas Mouse FPS • 13 Game, Presisi Penuh
           </p>
         </div>
       </div>
 
       <!-- Header Right Actions -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <button
-          type="button"
-          id="toggle-sidebar-btn"
-          aria-pressed="true"
-          title="Tampilkan atau sembunyikan panel profil untuk layar lebih lega"
-          class="hidden lg:inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer"
-        >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-          <span id="toggle-sidebar-label">Sembunyikan Profil</span>
-          <span id="header-profiles-count" class="px-1.5 py-0.5 rounded-md bg-slate-950/60 font-mono text-[11px]">2</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Theme Switcher: Clean Light ↔ Discord Dark -->
+        <button type="button" id="theme-toggle-btn" title="Ganti tema Light / Discord Dark"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-zinc-100 dark:bg-[#222327] dark:hover:bg-[#2b2d31] border border-zinc-200 dark:border-[#32343a] text-xs font-semibold text-zinc-700 dark:text-[#f2f3f5] shadow-xs transition-all active:scale-[0.97] cursor-pointer">
+          <!-- Sun icon (tampil saat Dark Mode untuk pindah ke Light) -->
+          <svg id="theme-icon-sun" class="hidden w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <!-- Moon icon (tampil saat Light Mode untuk pindah ke Discord Dark) -->
+          <svg id="theme-icon-moon" class="w-4 h-4 text-zinc-700 shrink-0" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <span id="theme-toggle-label" class="hidden sm:inline">Dark</span>
         </button>
 
-        <button
-          type="button"
-          id="share-url-btn"
-          title="Salin link berisi profil saat ini untuk dibagikan ke Discord"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111827] hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-slate-200 transition-all active:scale-[0.98] cursor-pointer"
-        >
-          <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <button type="button" id="toggle-sidebar-btn" aria-pressed="true"
+          title="Tampilkan atau sembunyikan panel profil untuk layar lebih lega"
+          class="hidden lg:inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M9 3v18" />
+          </svg>
+          <span id="toggle-sidebar-label">Sembunyikan Profil</span>
+          <span id="header-profiles-count" class="px-1.5 py-0.5 rounded-md font-mono text-[11px]">2</span>
+        </button>
+
+        <button type="button" id="share-url-btn" title="Salin link berisi profil saat ini untuk dibagikan ke Discord"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-zinc-100 dark:bg-[#222327] dark:hover:bg-[#2b2d31] border border-zinc-200 dark:border-[#32343a] text-xs font-semibold text-zinc-700 hover:text-zinc-900 dark:text-[#dbdee1] dark:hover:text-white shadow-xs transition-all active:scale-[0.98] cursor-pointer">
+          <svg class="w-4 h-4 shrink-0 text-zinc-500 dark:text-[#949ba4]" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
           <span class="hidden sm:inline">Bagikan</span>
         </button>
 
-        <button
-          type="button"
-          id="export-card-btn"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm transition-all shadow-lg shadow-cyan-500/20 cursor-pointer"
-        >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
+        <button type="button" id="export-card-btn"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.98] text-white font-bold text-xs sm:text-sm transition-all shadow-sm shadow-orange-600/20 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
           <span>Export <span class="hidden sm:inline">Kartu (PNG)</span></span>
         </button>
@@ -113,128 +142,122 @@
   <!-- ================= MAIN SHELL ================= -->
   <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Full-Width 5-Tab Switcher (Lega, tidak terhimpit sidebar!) -->
-    <nav
-      aria-label="Mode Aplikasi Pergeseran"
-      class="rounded-2xl bg-[#111827] border border-slate-800/90 p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected="true"
-        data-tab-btn="arena3d"
-        class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    <!-- Full-Width 5-Tab Switcher -->
+    <nav aria-label="Mode Aplikasi Pergeseran"
+      class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" role="tab" aria-selected="true" data-tab-btn="arena3d"
+        class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+          <line x1="12" y1="22.08" x2="12" y2="12" />
+        </svg>
         <span>3D Arena</span>
       </button>
 
-      <button
-        type="button"
-        role="tab"
-        aria-selected="false"
-        data-tab-btn="mousepad"
-        class="flex-1 min-w-[145px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 8v8"/><path d="M9 11a3 3 0 0 1 6 0v2a3 3 0 0 1-6 0Z"/></svg>
+      <button type="button" role="tab" aria-selected="false" data-tab-btn="mousepad"
+        class="flex-1 min-w-[145px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="3" />
+          <path d="M12 8v8" />
+          <path d="M9 11a3 3 0 0 1 6 0v2a3 3 0 0 1-6 0Z" />
+        </svg>
         <span>Mousepad View</span>
       </button>
 
-      <button
-        type="button"
-        role="tab"
-        aria-selected="false"
-        data-tab-btn="radar"
-        class="flex-1 min-w-[165px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="2"/></svg>
+      <button type="button" role="tab" aria-selected="false" data-tab-btn="radar"
+        class="flex-1 min-w-[165px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 12 18 6" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
         <span>Radar / Helikopter</span>
       </button>
 
-      <button
-        type="button"
-        role="tab"
-        aria-selected="false"
-        data-tab-btn="realscale"
-        class="flex-1 min-w-[165px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+      <button type="button" role="tab" aria-selected="false" data-tab-btn="realscale"
+        class="flex-1 min-w-[165px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+          <path d="m14.5 12.5 2-2" />
+          <path d="m11.5 9.5 2-2" />
+          <path d="m8.5 6.5 2-2" />
+          <path d="m17.5 15.5 2-2" />
+        </svg>
         <span>Skala Benda Nyata</span>
       </button>
 
-      <button
-        type="button"
-        role="tab"
-        aria-selected="false"
-        data-tab-btn="converter"
-        class="flex-1 min-w-[165px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
-      >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+      <button type="button" role="tab" aria-selected="false" data-tab-btn="converter"
+        class="flex-1 min-w-[165px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="m16 3 4 4-4 4" />
+          <path d="M20 7H4" />
+          <path d="m8 21-4-4 4-4" />
+          <path d="M4 17h16" />
+        </svg>
         <span>Konverter &amp; eDPI</span>
       </button>
     </nav>
 
-    <!-- Workspace Grid: Sidebar Profil + Konten Tab -->
+    <!-- Workspace Grid -->
     <div class="flex flex-col lg:flex-row gap-6 items-start">
 
       <!-- ============ SIDEBAR: PANEL INPUT & MULTI-GAME NORMALIZER ============ -->
-      <aside id="profiles-sidebar" class="w-full lg:w-[340px] xl:w-[368px] shrink-0">
-        <div class="rounded-2xl bg-[#111827]/75 border border-slate-800/90 p-4 sm:p-5 space-y-4">
-          <!-- Sidebar Header -->
+      <aside id="profiles-sidebar" class="w-full lg:w-[348px] xl:w-[376px] shrink-0">
+        <div
+          class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <h2 class="text-sm font-bold text-white">Profil Pemain</h2>
-              <span
-                id="profiles-count-badge"
-                class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300"
-              >2/4</span>
+              <h2 class="text-sm font-extrabold text-zinc-900 dark:text-[#f2f3f5]">Profil Pemain</h2>
+              <span id="profiles-count-badge"
+                class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#35373c] text-zinc-700 dark:text-[#b5bac1]">2/4</span>
             </div>
 
             <div class="flex items-center gap-1.5">
-              <button
-                type="button"
-                id="reset-profiles-btn"
-                title="Reset ke 2 profil bawaan"
-                class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-colors cursor-pointer"
-              >
+              <button type="button" id="reset-profiles-btn" title="Reset ke 2 profil bawaan"
+                class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#2b2d31] dark:hover:bg-[#35373c] border border-zinc-200 dark:border-[#383a40] text-zinc-600 hover:text-zinc-900 dark:text-[#b5bac1] dark:hover:text-white transition-colors cursor-pointer">
                 Reset
               </button>
-              <button
-                type="button"
-                id="mobile-sidebar-toggle"
-                class="lg:hidden inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300"
-              >
+              <button type="button" id="mobile-sidebar-toggle"
+                class="lg:hidden inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-[#2b2d31] border border-zinc-200 dark:border-[#383a40] text-zinc-700 dark:text-[#dbdee1]">
                 <span>Lipat</span>
-                <svg id="mobile-sidebar-chevron" class="w-3.5 h-3.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
+                <svg id="mobile-sidebar-chevron" class="w-3.5 h-3.5 transition-transform" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m18 15-6-6-6 6" />
+                </svg>
               </button>
             </div>
           </div>
 
-          <!-- Collapsible Content (tanpa nested scroll yang bikin sumpek!) -->
           <div id="sidebar-collapsible" class="space-y-3.5">
-            <!-- Banner Rasio Cepat -->
-            <div
-              id="profiles-ratio-banner"
-              class="rounded-xl bg-[#0b0f19] border border-slate-800/90 px-3.5 py-2.5 text-xs leading-relaxed"
-            ></div>
+            <div id="profiles-ratio-banner"
+              class="rounded-xl bg-zinc-50 dark:bg-[#1a1a1e] border border-zinc-200/90 dark:border-[#303238] px-3.5 py-2.5 text-xs leading-relaxed">
+            </div>
 
-            <!-- List Kartu Profil (2-4) -->
             <div id="profiles-list" class="space-y-3.5"></div>
 
-            <!-- Tombol Tambah Profil -->
-            <button
-              type="button"
-              id="add-profile-btn"
-              class="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-700 hover:border-cyan-500/60 hover:bg-cyan-500/5 text-xs font-semibold text-slate-300 hover:text-cyan-300 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <button type="button" id="add-profile-btn"
+              class="w-full py-2.5 px-3 rounded-xl border border-dashed border-zinc-300 hover:border-zinc-900 dark:border-[#3c3e45] dark:hover:border-orange-500 hover:bg-zinc-50 dark:hover:bg-[#2b2d31] text-xs font-bold text-zinc-600 hover:text-zinc-900 dark:text-[#b5bac1] dark:hover:text-[#f2f3f5] transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 5v14" />
+                <path d="M5 12h14" />
+              </svg>
               <span>Tambah Profil Pemain (Maks. 4)</span>
             </button>
 
-            <!-- Info Rumus Transparan -->
-            <div class="rounded-xl bg-[#0b0f19]/75 border border-slate-800/70 px-3.5 py-2.5 text-[11px] text-slate-500 leading-relaxed">
-              <div class="font-mono text-[10px] text-slate-400 mb-0.5">cm/360° = (360 / (DPI × Sens × Yaw)) × 2.54</div>
-              <span>Mendukung <strong class="text-slate-300">13 game FPS</strong> dengan registry Yaw presisi yang sama dengan tab Konverter.</span>
+            <div
+              class="rounded-xl bg-zinc-50 dark:bg-[#1a1a1e] border border-zinc-200/70 dark:border-[#303238] px-3.5 py-2.5 text-[11px] text-zinc-500 dark:text-[#949ba4] leading-relaxed">
+              <div class="font-mono text-[10px] font-semibold text-zinc-700 dark:text-[#dbdee1] mb-0.5">cm/360° = (360 /
+                (DPI × Sens × Yaw)) × 2.54</div>
+              <span>Mendukung <strong class="text-zinc-800 dark:text-[#f2f3f5]">13 game FPS</strong> dengan registry Yaw
+                presisi yang sama dengan tab Konverter.</span>
             </div>
           </div>
         </div>
@@ -245,62 +268,47 @@
 
         <!-- ==================== TAB 1: 3D ARENA (SPLIT-SCREEN) ==================== -->
         <section id="panel-arena3d" class="space-y-5">
-          <!-- Bar Kontrol Atas: 2 baris/grup rapi agar tidak pernah saling nabrak -->
-          <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-4 flex flex-col gap-3.5">
-            <!-- Baris 1: Pilih 2 Profil + Mode Kontrol -->
+          <div
+            class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-4 flex flex-col gap-3.5">
             <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2.5">
                 <div class="flex items-center gap-2 flex-1 sm:flex-none min-w-[180px]">
-                  <span class="text-[11px] font-mono font-bold px-2 py-1 rounded-md bg-slate-800 text-slate-200 shrink-0">A</span>
-                  <select
-                    id="arena-select-a"
-                    aria-label="Pilih profil kamera A"
-                    class="w-full sm:w-auto sm:max-w-[230px] rounded-xl bg-[#0b0f19] border border-slate-800 text-xs font-medium text-slate-100 px-3 py-2 focus:border-cyan-500 focus:outline-none"
-                  ></select>
+                  <span
+                    class="text-[11px] font-mono font-bold px-2 py-1 rounded-md bg-zinc-900 dark:bg-[#35373c] text-white shrink-0">A</span>
+                  <select id="arena-select-a" aria-label="Pilih profil kamera A"
+                    class="w-full sm:w-auto sm:max-w-[230px] rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] text-xs font-semibold text-zinc-900 dark:text-[#f2f3f5] px-3 py-2 focus:border-zinc-900 dark:focus:border-orange-500 focus:outline-none transition-colors"></select>
                 </div>
 
-                <span class="text-xs font-extrabold text-slate-500 px-0.5">VS</span>
+                <span class="text-xs font-extrabold text-zinc-400 dark:text-[#80848e] px-0.5">VS</span>
 
                 <div class="flex items-center gap-2 flex-1 sm:flex-none min-w-[180px]">
-                  <span class="text-[11px] font-mono font-bold px-2 py-1 rounded-md bg-slate-800 text-slate-200 shrink-0">B</span>
-                  <select
-                    id="arena-select-b"
-                    aria-label="Pilih profil kamera B"
-                    class="w-full sm:w-auto sm:max-w-[230px] rounded-xl bg-[#0b0f19] border border-slate-800 text-xs font-medium text-slate-100 px-3 py-2 focus:border-cyan-500 focus:outline-none"
-                  ></select>
+                  <span
+                    class="text-[11px] font-mono font-bold px-2 py-1 rounded-md bg-zinc-900 dark:bg-[#35373c] text-white shrink-0">B</span>
+                  <select id="arena-select-b" aria-label="Pilih profil kamera B"
+                    class="w-full sm:w-auto sm:max-w-[230px] rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] text-xs font-semibold text-zinc-900 dark:text-[#f2f3f5] px-3 py-2 focus:border-zinc-900 dark:focus:border-orange-500 focus:outline-none transition-colors"></select>
                 </div>
               </div>
 
-              <!-- Split & Sub-Mode Switcher -->
-              <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2.5 pt-2.5 xl:pt-0 border-t xl:border-t-0 border-slate-800/70">
-                <div class="inline-flex rounded-xl bg-[#0b0f19] border border-slate-800 p-1">
-                  <button
-                    type="button"
-                    id="arena-split-vertical"
-                    title="Split Kiri / Kanan"
-                    class="px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer"
-                  >Kiri | Kanan</button>
-                  <button
-                    type="button"
-                    id="arena-split-horizontal"
-                    title="Split Atas / Bawah"
-                    class="px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer"
-                  >Atas / Bawah</button>
+              <div
+                class="flex flex-wrap items-center justify-between xl:justify-end gap-2.5 pt-2.5 xl:pt-0 border-t xl:border-t-0 border-zinc-200/80 dark:border-[#32343a]">
+                <div
+                  class="inline-flex rounded-xl bg-zinc-100 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#32343a] p-1">
+                  <button type="button" id="arena-split-vertical" title="Split Kiri / Kanan"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all cursor-pointer">Kiri |
+                    Kanan</button>
+                  <button type="button" id="arena-split-horizontal" title="Split Atas / Bawah"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all cursor-pointer">Atas /
+                    Bawah</button>
                 </div>
 
-                <div class="inline-flex rounded-xl bg-[#0b0f19] border border-slate-800 p-1">
-                  <button
-                    type="button"
-                    id="arena-mode-sim"
-                    class="px-3 py-1 rounded-lg text-xs transition-all cursor-pointer"
-                  >
+                <div
+                  class="inline-flex rounded-xl bg-zinc-100 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#32343a] p-1">
+                  <button type="button" id="arena-mode-sim"
+                    class="px-3 py-1 rounded-lg text-xs transition-all cursor-pointer">
                     🎚️ Simulasi
                   </button>
-                  <button
-                    type="button"
-                    id="arena-mode-live"
-                    class="px-3 py-1 rounded-lg text-xs transition-all cursor-pointer"
-                  >
+                  <button type="button" id="arena-mode-live"
+                    class="px-3 py-1 rounded-lg text-xs transition-all cursor-pointer">
                     🖱️ Pointer Lock
                   </button>
                 </div>
@@ -308,117 +316,122 @@
             </div>
           </div>
 
-          <!-- Kanvas 3D Arena Split-Screen (lebih tinggi & lega) -->
-          <div
-            id="arena-viewport-wrapper"
-            class="relative w-full h-[420px] sm:h-[500px] xl:h-[560px] rounded-2xl overflow-hidden border border-slate-800 bg-[#0b0f19] shadow-2xl select-none"
-          >
+          <!-- Kanvas 3D Arena Split-Screen -->
+          <div id="arena-viewport-wrapper"
+            class="relative w-full h-[420px] sm:h-[500px] xl:h-[560px] rounded-2xl overflow-hidden border border-zinc-200 dark:border-[#32343a] bg-[#f2f3f5] dark:bg-[#1a1a1e] shadow-sm select-none">
             <canvas id="arena-canvas" class="w-full h-full block"></canvas>
 
-            <!-- Fallback jika WebGL tidak tersedia -->
-            <div id="arena-webgl-fallback" class="hidden absolute inset-0 bg-[#0b0f19] flex flex-col items-center justify-center p-6 text-center z-30">
-              <p class="text-sm font-semibold text-rose-400 mb-1">WebGL tidak aktif di browser ini</p>
-              <p class="text-xs text-slate-400 max-w-md">Coba aktifkan hardware acceleration atau gunakan tab Mousepad View, Radar, Skala Benda, dan Konverter yang tetap jalan mulus.</p>
+            <div id="arena-webgl-fallback"
+              class="hidden absolute inset-0 bg-zinc-100 dark:bg-[#1a1a1e] flex flex-col items-center justify-center p-6 text-center z-30">
+              <p class="text-sm font-bold text-rose-600 dark:text-rose-400 mb-1">WebGL tidak aktif di browser ini</p>
+              <p class="text-xs text-zinc-600 dark:text-[#b5bac1] max-w-md">Coba aktifkan hardware acceleration atau
+                gunakan tab Mousepad View, Radar, Skala Benda, dan Konverter yang tetap jalan mulus.</p>
             </div>
 
-            <!-- Garis pemisah Split-Screen -->
             <div id="arena-divider"></div>
 
-            <!-- Overlay HUD & Crosshair Viewport A (ringkas agar jauh dari crosshair) -->
+            <!-- Overlay HUD & Crosshair Viewport A -->
             <div id="arena-pane-a">
-              <div id="hud-accent-a" class="absolute top-0 left-0 right-0 h-[3px] opacity-90"></div>
-              <div class="pe-hud-glass absolute top-3 left-3 rounded-xl px-3 py-2 max-w-[78%] shadow-lg">
+              <div id="hud-accent-a" class="absolute top-0 left-0 right-0 h-[3px]"></div>
+              <div
+                class="pe-hud-glass absolute top-3 left-3 rounded-xl px-3 py-2 max-w-[78%] text-zinc-900 dark:text-[#f2f3f5]">
                 <div class="flex items-center gap-1.5 mb-0.5">
-                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0" id="hud-game-a">CS2</span>
-                  <span class="text-xs font-bold text-white truncate" id="hud-name-a">High Sens</span>
+                  <span
+                    class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#2b2d31] border border-zinc-200 dark:border-[#3c3e45] text-zinc-700 dark:text-[#dbdee1] shrink-0"
+                    id="hud-game-a">CS2</span>
+                  <span class="text-xs font-extrabold text-zinc-900 dark:text-[#f2f3f5] truncate" id="hud-name-a">High
+                    Sens</span>
                 </div>
                 <div class="flex items-baseline gap-2.5 font-mono">
-                  <span class="text-[11px] text-slate-400 tabular-nums" id="hud-cm-a">12.37 cm/360°</span>
-                  <span class="text-xs sm:text-sm font-bold text-cyan-300 tabular-nums" id="hud-deg-a">0.0°</span>
+                  <span class="text-[11px] text-zinc-500 dark:text-[#949ba4] tabular-nums" id="hud-cm-a">12.37
+                    cm/360°</span>
+                  <span class="text-xs sm:text-sm font-extrabold tabular-nums" id="hud-deg-a">0.0°</span>
                 </div>
-                <div class="text-[10px] font-mono text-slate-400 tabular-nums" id="hud-extra-a">arah 0°</div>
+                <div class="text-[10px] font-mono text-zinc-500 dark:text-[#949ba4] tabular-nums" id="hud-extra-a">arah
+                  0°</div>
               </div>
               <div id="crosshair-a" class="pe-crosshair"><span class="pe-crosshair-dot"></span></div>
             </div>
 
             <!-- Overlay HUD & Crosshair Viewport B -->
             <div id="arena-pane-b">
-              <div id="hud-accent-b" class="absolute top-0 left-0 right-0 h-[3px] opacity-90"></div>
-              <div class="pe-hud-glass absolute top-3 left-3 rounded-xl px-3 py-2 max-w-[78%] shadow-lg">
+              <div id="hud-accent-b" class="absolute top-0 left-0 right-0 h-[3px]"></div>
+              <div
+                class="pe-hud-glass absolute top-3 left-3 rounded-xl px-3 py-2 max-w-[78%] text-zinc-900 dark:text-[#f2f3f5]">
                 <div class="flex items-center gap-1.5 mb-0.5">
-                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0" id="hud-game-b">CS2</span>
-                  <span class="text-xs font-bold text-white truncate" id="hud-name-b">Low Sens</span>
+                  <span
+                    class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#2b2d31] border border-zinc-200 dark:border-[#3c3e45] text-zinc-700 dark:text-[#dbdee1] shrink-0"
+                    id="hud-game-b">CS2</span>
+                  <span class="text-xs font-extrabold text-zinc-900 dark:text-[#f2f3f5] truncate" id="hud-name-b">Low
+                    Sens</span>
                 </div>
                 <div class="flex items-baseline gap-2.5 font-mono">
-                  <span class="text-[11px] text-slate-400 tabular-nums" id="hud-cm-b">51.95 cm/360°</span>
-                  <span class="text-xs sm:text-sm font-bold text-rose-300 tabular-nums" id="hud-deg-b">0.0°</span>
+                  <span class="text-[11px] text-zinc-500 dark:text-[#949ba4] tabular-nums" id="hud-cm-b">51.95
+                    cm/360°</span>
+                  <span class="text-xs sm:text-sm font-extrabold tabular-nums" id="hud-deg-b">0.0°</span>
                 </div>
-                <div class="text-[10px] font-mono text-slate-400 tabular-nums" id="hud-extra-b">arah 0°</div>
+                <div class="text-[10px] font-mono text-zinc-500 dark:text-[#949ba4] tabular-nums" id="hud-extra-b">arah
+                  0°</div>
               </div>
               <div id="crosshair-b" class="pe-crosshair"><span class="pe-crosshair-dot"></span></div>
             </div>
 
             <!-- Overlay Prompt Mode Live Pointer Lock -->
-            <div
-              id="arena-live-overlay"
-              class="hidden absolute inset-0 z-25 bg-slate-950/65 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center pointer-events-none"
-            >
-              <button
-                type="button"
-                id="arena-live-enter-btn"
-                class="pointer-events-auto inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm shadow-xl shadow-rose-500/25 transition-all active:scale-95 cursor-pointer"
-              >
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/></svg>
+            <div id="arena-live-overlay"
+              class="hidden absolute inset-0 z-25 bg-white/75 dark:bg-[#1a1a1e]/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+              <button type="button" id="arena-live-enter-btn"
+                class="pointer-events-auto inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm shadow-lg shadow-orange-600/25 transition-all active:scale-95 cursor-pointer">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m4 4 7.07 17 2.51-7.39L21 11.07z" />
+                </svg>
                 <span>Klik Kanvas untuk Aktifkan Pointer Lock</span>
               </button>
-              <p class="mt-3 text-xs text-slate-300 max-w-md leading-relaxed">
-                Gerakkan mouse fisikmu — kedua kamera langsung ikut berputar bareng sesuai rasio sensitivitas masing-masing.
+              <p class="mt-3 text-xs font-medium text-zinc-700 dark:text-[#dbdee1] max-w-md leading-relaxed">
+                Gerakkan mouse fisikmu — kedua kamera langsung ikut berputar bareng sesuai rasio sensitivitas
+                masing-masing.
               </p>
-              <p class="mt-1.5 text-[11px] font-mono text-slate-400">
-                Tekan <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">ESC</kbd> keluar •
-                <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">R</kbd> reset hadap
+              <p class="mt-1.5 text-[11px] font-mono text-zinc-500 dark:text-[#949ba4]">
+                Tekan <kbd
+                  class="px-1.5 py-0.5 rounded bg-white dark:bg-[#2b2d31] border border-zinc-300 dark:border-[#43464e] text-zinc-800 dark:text-[#f2f3f5] shadow-2xs">ESC</kbd>
+                keluar •
+                <kbd
+                  class="px-1.5 py-0.5 rounded bg-white dark:bg-[#2b2d31] border border-zinc-300 dark:border-[#43464e] text-zinc-800 dark:text-[#f2f3f5] shadow-2xs">R</kbd>
+                reset hadap
               </p>
             </div>
 
-            <!-- Banner kecil saat Live Pointer Lock sedang aktif -->
-            <div
-              id="arena-live-active-banner"
-              class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 pe-hud-glass px-4 py-1.5 rounded-full flex items-center gap-2 text-[11px] font-mono text-slate-200 pointer-events-none"
-            >
-              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            <!-- Banner saat Live Pointer Lock sedang aktif -->
+            <div id="arena-live-active-banner"
+              class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 pe-hud-glass px-4 py-1.5 rounded-full flex items-center gap-2 text-[11px] font-mono font-semibold text-zinc-800 dark:text-[#f2f3f5] pointer-events-none">
+              <span class="w-2 h-2 rounded-full bg-orange-600 animate-pulse"></span>
               <span>LIVE POINTER LOCK • ESC keluar • R reset</span>
             </div>
           </div>
 
-          <!-- Panel Kontrol Sub-Mode 1: SIMULASI (Slider & Preset) -->
-          <div id="arena-sim-controls" class="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 space-y-5">
+          <!-- Panel Kontrol Sub-Mode 1: SIMULASI -->
+          <div id="arena-sim-controls"
+            class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-5 space-y-5">
             <div class="space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2.5">
-                  <label for="arena-cm-slider" class="text-sm font-bold text-white">
+                  <label for="arena-cm-slider" class="text-sm font-bold text-zinc-900 dark:text-[#f2f3f5]">
                     Jarak Geser Mouse Fisik
                   </label>
-                  <div class="inline-flex rounded-lg bg-[#0b0f19] border border-slate-800 p-0.5 text-xs">
-                    <button type="button" id="arena-dir-left" class="px-2.5 py-0.5 rounded-md transition-colors cursor-pointer">← Kiri</button>
-                    <button type="button" id="arena-dir-right" class="px-2.5 py-0.5 rounded-md transition-colors cursor-pointer">Kanan →</button>
+                  <div
+                    class="inline-flex rounded-lg bg-zinc-100 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#32343a] p-0.5 text-xs font-medium">
+                    <button type="button" id="arena-dir-left"
+                      class="px-2.5 py-0.5 rounded-md transition-colors cursor-pointer">← Kiri</button>
+                    <button type="button" id="arena-dir-right"
+                      class="px-2.5 py-0.5 rounded-md transition-colors cursor-pointer">Kanan →</button>
                   </div>
                 </div>
-                <span
-                  id="arena-cm-readout"
-                  class="font-mono text-base font-bold text-cyan-300 tabular-nums bg-[#0b0f19] border border-slate-800 px-3.5 py-1 rounded-xl"
-                >0.0 cm</span>
+                <span id="arena-cm-readout"
+                  class="font-mono text-base font-extrabold text-orange-600 dark:text-orange-400 tabular-nums bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-500/30 px-3.5 py-1 rounded-xl">0.0
+                  cm</span>
               </div>
 
-              <input
-                type="range"
-                id="arena-cm-slider"
-                min="0"
-                max="40"
-                step="0.1"
-                value="0"
-                class="pe-slider w-full"
-              />
-              <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <input type="range" id="arena-cm-slider" min="0" max="40" step="0.1" value="0" class="pe-slider w-full" />
+              <div class="flex justify-between text-[11px] font-mono text-zinc-400 dark:text-[#80848e]">
                 <span>0 cm</span>
                 <span>10 cm</span>
                 <span>20 cm</span>
@@ -427,191 +440,160 @@
               </div>
             </div>
 
-            <div class="pt-4 border-t border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div
+              class="pt-4 border-t border-zinc-200/80 dark:border-[#32343a] flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div class="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  id="arena-preset-10cm"
-                  class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition-all active:scale-95 cursor-pointer"
-                >
+                <button type="button" id="arena-preset-10cm"
+                  class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-[#f2f3f5] dark:hover:bg-white text-xs font-semibold text-white dark:text-[#18181b] shadow-xs transition-all active:scale-95 cursor-pointer">
                   Geser 10 cm
                 </button>
-                <button
-                  type="button"
-                  id="arena-preset-90"
-                  class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-300 transition-all active:scale-95 cursor-pointer"
-                >
+                <button type="button" id="arena-preset-90"
+                  class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-200 dark:border-amber-500/35 text-xs font-bold text-amber-800 dark:text-amber-300 transition-all active:scale-95 cursor-pointer">
                   Flick 90°
                 </button>
-                <button
-                  type="button"
-                  id="arena-preset-180"
-                  class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-semibold text-rose-300 transition-all active:scale-95 cursor-pointer"
-                >
+                <button type="button" id="arena-preset-180"
+                  class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/35 text-xs font-bold text-rose-700 dark:text-rose-300 transition-all active:scale-95 cursor-pointer">
                   180° Check
                 </button>
-                <button
-                  type="button"
-                  id="arena-preset-reset"
-                  class="px-3.5 py-2 rounded-xl bg-[#0b0f19] hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-400 hover:text-white transition-all cursor-pointer"
-                >
+                <button type="button" id="arena-preset-reset"
+                  class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1a1a1e] dark:hover:bg-[#2b2d31] border border-zinc-200 dark:border-[#35373c] text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-[#b5bac1] dark:hover:text-white transition-all cursor-pointer">
                   Reset 0°
                 </button>
               </div>
 
               <div class="flex flex-col md:items-end gap-1">
                 <div class="flex items-center gap-2 text-xs">
-                  <span class="text-slate-500">Patokan 90°/180°:</span>
-                  <div class="inline-flex rounded-lg bg-[#0b0f19] border border-slate-800 p-0.5">
-                    <button type="button" id="arena-ref-a" class="px-2.5 py-0.5 rounded-md max-w-[130px] truncate transition-colors cursor-pointer">A</button>
-                    <button type="button" id="arena-ref-b" class="px-2.5 py-0.5 rounded-md max-w-[130px] truncate transition-colors cursor-pointer">B</button>
+                  <span class="text-zinc-500 dark:text-[#949ba4]">Patokan 90°/180°:</span>
+                  <div
+                    class="inline-flex rounded-lg bg-zinc-100 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#32343a] p-0.5 font-medium">
+                    <button type="button" id="arena-ref-a"
+                      class="px-2.5 py-0.5 rounded-md max-w-[130px] truncate transition-colors cursor-pointer">A</button>
+                    <button type="button" id="arena-ref-b"
+                      class="px-2.5 py-0.5 rounded-md max-w-[130px] truncate transition-colors cursor-pointer">B</button>
                   </div>
                 </div>
-                <span id="arena-ref-hint" class="text-[11px] font-mono text-slate-500"></span>
+                <span id="arena-ref-hint" class="text-[11px] font-mono text-zinc-500 dark:text-[#949ba4]"></span>
               </div>
             </div>
           </div>
 
           <!-- Panel Kontrol Sub-Mode 2: LIVE POINTER LOCK -->
-          <div id="arena-live-controls" class="hidden rounded-2xl bg-[#111827] border border-slate-800/90 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div id="arena-live-controls"
+            class="hidden rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1">
-              <div class="text-sm font-bold text-white">Kalibrasi DPI Mouse Fisikmu</div>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Rasio antar kamera A &amp; B selalu akurat 100%. Isi DPI mouse aslimu biar rasa putarannya beneran 1:1 kayak in-game!
+              <div class="text-sm font-bold text-zinc-900 dark:text-[#f2f3f5]">Kalibrasi DPI Mouse Fisikmu</div>
+              <p class="text-xs text-zinc-500 dark:text-[#b5bac1] leading-relaxed">
+                Rasio antar kamera A &amp; B selalu akurat 100%. Isi DPI mouse aslimu biar rasa putarannya beneran 1:1
+                kayak in-game!
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <div class="inline-flex gap-1.5">
-                <button type="button" data-physical-dpi="400" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors">400</button>
-                <button type="button" data-physical-dpi="800" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors">800</button>
-                <button type="button" data-physical-dpi="1600" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors">1600</button>
-                <button type="button" data-physical-dpi="3200" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors">3200</button>
+                <button type="button" data-physical-dpi="400"
+                  class="px-2.5 py-1.5 rounded-lg border text-xs font-mono font-semibold cursor-pointer transition-colors">400</button>
+                <button type="button" data-physical-dpi="800"
+                  class="px-2.5 py-1.5 rounded-lg border text-xs font-mono font-semibold cursor-pointer transition-colors">800</button>
+                <button type="button" data-physical-dpi="1600"
+                  class="px-2.5 py-1.5 rounded-lg border text-xs font-mono font-semibold cursor-pointer transition-colors">1600</button>
+                <button type="button" data-physical-dpi="3200"
+                  class="px-2.5 py-1.5 rounded-lg border text-xs font-mono font-semibold cursor-pointer transition-colors">3200</button>
               </div>
-              <input
-                type="number"
-                id="arena-physical-dpi"
-                min="50"
-                max="32000"
-                step="50"
-                value="800"
+              <input type="number" id="arena-physical-dpi" min="50" max="32000" step="50" value="800"
                 aria-label="DPI mouse fisik"
-                class="no-spinner w-20 rounded-xl bg-[#0b0f19] border border-slate-700 px-3 py-1.5 text-xs font-mono font-bold text-white focus:border-cyan-500 focus:outline-none tabular-nums"
-              />
-              <button
-                type="button"
-                id="arena-live-reset-btn"
-                class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
-              >
+                class="no-spinner w-20 rounded-xl bg-zinc-50 dark:bg-[#1a1a1e] border border-zinc-300 dark:border-[#35373c] px-3 py-1.5 text-xs font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] focus:bg-white dark:focus:bg-[#16171a] focus:border-zinc-900 dark:focus:border-orange-500 focus:outline-none tabular-nums" />
+              <button type="button" id="arena-live-reset-btn"
+                class="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-[#f2f3f5] dark:hover:bg-white text-xs font-semibold text-white dark:text-[#18181b] cursor-pointer">
                 Reset Hadap (R)
               </button>
             </div>
           </div>
 
-          <!-- Ringkasan Rasio Perbandingan Bawah Arena -->
-          <div class="rounded-2xl bg-[#111827]/70 border border-slate-800/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div
+            class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div id="arena-compare-summary"></div>
-            <span class="text-[11px] text-slate-500">Bola target di 0° (depan), ±90° (samping), &amp; 180° (belakang)</span>
+            <span class="text-[11px] text-zinc-500 dark:text-[#949ba4]">Bola target di 0° (depan), ±90° (samping), &amp;
+              180° (belakang)</span>
           </div>
         </section>
 
         <!-- ==================== TAB 2: MOUSEPAD VIEW (TOP-DOWN 2D) ==================== -->
         <section id="panel-mousepad" class="hidden space-y-5">
-          <!-- Toolbar Deskmat -->
-          <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+          <div
+            class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span class="text-xs font-semibold text-slate-400">Ukuran Deskmat:</span>
-              <button
-                type="button"
-                id="pad-size-45"
-                class="px-3 py-1.5 rounded-xl border text-xs font-mono font-semibold transition-all cursor-pointer"
-              >45 × 40 cm</button>
-              <button
-                type="button"
-                id="pad-size-90"
-                class="px-3 py-1.5 rounded-xl border text-xs font-mono font-semibold transition-all cursor-pointer"
-              >90 × 40 cm</button>
+              <span class="text-xs font-semibold text-zinc-500 dark:text-[#949ba4]">Ukuran Deskmat:</span>
+              <button type="button" id="pad-size-45"
+                class="px-3 py-1.5 rounded-xl border text-xs font-mono transition-all cursor-pointer">45 × 40
+                cm</button>
+              <button type="button" id="pad-size-90"
+                class="px-3 py-1.5 rounded-xl border text-xs font-mono transition-all cursor-pointer">90 × 40
+                cm</button>
 
-              <div class="h-5 w-px bg-slate-800 mx-1 hidden sm:block"></div>
+              <div class="h-5 w-px bg-zinc-200 dark:bg-[#32343a] mx-1 hidden sm:block"></div>
 
-              <span class="text-xs text-slate-500">Speed:</span>
-              <button
-                type="button"
-                id="pad-speed-1x"
-                class="px-2.5 py-1.5 rounded-xl border text-xs font-mono transition-all cursor-pointer"
-              >1×</button>
-              <button
-                type="button"
-                id="pad-speed-05x"
-                class="px-2.5 py-1.5 rounded-xl border text-xs font-mono transition-all cursor-pointer"
-              >0.5× Slow-Mo</button>
+              <span class="text-xs text-zinc-500 dark:text-[#949ba4]">Speed:</span>
+              <button type="button" id="pad-speed-1x"
+                class="px-2.5 py-1.5 rounded-xl border text-xs font-mono transition-all cursor-pointer">1×</button>
+              <button type="button" id="pad-speed-05x"
+                class="px-2.5 py-1.5 rounded-xl border text-xs font-mono transition-all cursor-pointer">0.5×
+                Slow-Mo</button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 pt-2.5 xl:pt-0 border-t xl:border-t-0 border-slate-800/70">
-              <button
-                type="button"
-                id="pad-scen-90"
-                class="px-3.5 py-1.5 rounded-xl border text-xs transition-all cursor-pointer"
-              >Flick 90°</button>
-              <button
-                type="button"
-                id="pad-scen-180"
-                class="px-3.5 py-1.5 rounded-xl border text-xs transition-all cursor-pointer"
-              >Balik Badan 180°</button>
-              <button
-                type="button"
-                id="pad-scen-360"
-                class="px-3.5 py-1.5 rounded-xl border text-xs transition-all cursor-pointer"
-              >Muter 360°</button>
-              <button
-                type="button"
-                id="pad-replay-btn"
-                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition-all active:scale-95 cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <div
+              class="flex flex-wrap items-center gap-2 pt-2.5 xl:pt-0 border-t xl:border-t-0 border-zinc-200/80 dark:border-[#32343a]">
+              <button type="button" id="pad-scen-90"
+                class="px-3.5 py-1.5 rounded-xl border text-xs transition-all cursor-pointer">Flick 90°</button>
+              <button type="button" id="pad-scen-180"
+                class="px-3.5 py-1.5 rounded-xl border text-xs transition-all cursor-pointer">Balik Badan 180°</button>
+              <button type="button" id="pad-scen-360"
+                class="px-3.5 py-1.5 rounded-xl border text-xs transition-all cursor-pointer">Muter 360°</button>
+              <button type="button" id="pad-replay-btn"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-[#f2f3f5] dark:hover:bg-white text-xs font-semibold text-white dark:text-[#18181b] transition-all active:scale-95 cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
                 <span>Putar Ulang</span>
               </button>
             </div>
           </div>
 
-          <!-- Canvas Deskmat Top-Down -->
-          <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-4 sm:p-5">
+          <div
+            class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
-              <span class="text-sm font-bold text-slate-200">Simulasi Geseran di Atas Deskmat (<span id="pad-size-label" class="font-mono text-cyan-300">45 × 40 cm</span>)</span>
-              <span class="text-xs text-slate-400">Mentok kanan? Mouse otomatis <strong class="text-amber-300">lift-off</strong> balik ke kiri</span>
+              <span class="text-sm font-bold text-zinc-900 dark:text-[#f2f3f5]">Simulasi Geseran di Atas Deskmat (<span
+                  id="pad-size-label" class="font-mono text-orange-600 dark:text-orange-400">45 × 40 cm</span>)</span>
+              <span class="text-xs text-zinc-500 dark:text-[#949ba4]">Mentok kanan? Mouse otomatis <strong
+                  class="text-orange-600 dark:text-orange-400">lift-off</strong> balik ke kiri</span>
             </div>
-            <div id="mousepad-canvas-wrapper" class="w-full rounded-xl overflow-hidden border border-slate-800/80 bg-[#090d16]">
+            <div id="mousepad-canvas-wrapper"
+              class="w-full rounded-xl overflow-hidden border border-zinc-200 dark:border-[#32343a] bg-zinc-100 dark:bg-[#1a1a1e]">
               <canvas id="mousepad-canvas" class="block w-full"></canvas>
             </div>
           </div>
 
-          <!-- Statistik Swipe per Profil (2 kolom lega) -->
           <div id="mousepad-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- ==================== TAB 3: RADAR / HELIKOPTER (TOP-DOWN 2D) ==================== -->
         <section id="panel-radar" class="hidden space-y-5">
-          <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 space-y-4">
+          <div
+            class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-base font-bold text-white">Radar Pandangan (FOV 90°) — Mode Helikopter</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Geser slider untuk lihat berapa kali tiap pemain muter dalam satu tarikan mouse yang sama.</p>
+                <h2 class="text-base font-extrabold text-zinc-900 dark:text-[#f2f3f5]">Radar Pandangan (FOV 90°) — Mode
+                  Helikopter</h2>
+                <p class="text-xs text-zinc-500 dark:text-[#b5bac1] mt-0.5">Geser slider untuk lihat berapa kali tiap
+                  pemain muter dalam satu tarikan mouse yang sama.</p>
               </div>
-              <span
-                id="radar-cm-readout"
-                class="font-mono text-base font-bold text-cyan-300 tabular-nums bg-[#0b0f19] border border-slate-800 px-3.5 py-1.5 rounded-xl"
-              >15.0 cm</span>
+              <span id="radar-cm-readout"
+                class="font-mono text-base font-extrabold text-orange-600 dark:text-orange-400 tabular-nums bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-500/30 px-3.5 py-1.5 rounded-xl">15.0
+                cm</span>
             </div>
 
-            <input
-              type="range"
-              id="radar-cm-slider"
-              min="0"
-              max="30"
-              step="0.1"
-              value="15"
-              class="pe-slider w-full"
-            />
-            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+            <input type="range" id="radar-cm-slider" min="0" max="30" step="0.1" value="15" class="pe-slider w-full" />
+            <div class="flex justify-between text-[11px] font-mono text-zinc-400 dark:text-[#80848e]">
               <span>0 cm</span>
               <span>5 cm</span>
               <span>10 cm</span>
@@ -621,31 +603,36 @@
               <span>30 cm</span>
             </div>
 
-            <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+            <div
+              class="pt-3 border-t border-zinc-200/80 dark:border-[#32343a] flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  id="radar-play-btn"
-                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-all active:scale-95 cursor-pointer"
-                >
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                <button type="button" id="radar-play-btn"
+                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-[#f2f3f5] dark:hover:bg-white text-white dark:text-[#18181b] font-bold text-xs transition-all active:scale-95 cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
                   <span>Play Animation (0 → 30 cm)</span>
                 </button>
-                <button
-                  type="button"
-                  id="radar-reset-btn"
-                  class="px-3.5 py-2 rounded-xl bg-[#0b0f19] hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
-                >
+                <button type="button" id="radar-reset-btn"
+                  class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1a1a1e] dark:hover:bg-[#2b2d31] border border-zinc-200 dark:border-[#35373c] text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-[#b5bac1] dark:hover:text-white transition-colors cursor-pointer">
                   Reset 0 cm
                 </button>
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs text-slate-500 mr-1">Cepat:</span>
-                <button type="button" data-radar-cm="5" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300 cursor-pointer">5 cm</button>
-                <button type="button" data-radar-cm="10" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300 cursor-pointer">10 cm</button>
-                <button type="button" data-radar-cm="20" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300 cursor-pointer">20 cm</button>
-                <button type="button" data-radar-cm="30" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-300 cursor-pointer">30 cm</button>
+                <span class="text-xs text-zinc-500 dark:text-[#949ba4] mr-1">Cepat:</span>
+                <button type="button" data-radar-cm="5"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-100 dark:bg-[#1a1a1e] dark:hover:bg-[#2b2d31] border border-zinc-300 dark:border-[#35373c] text-xs font-mono font-semibold text-zinc-700 dark:text-[#dbdee1] cursor-pointer transition-colors">5
+                  cm</button>
+                <button type="button" data-radar-cm="10"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-100 dark:bg-[#1a1a1e] dark:hover:bg-[#2b2d31] border border-zinc-300 dark:border-[#35373c] text-xs font-mono font-semibold text-zinc-700 dark:text-[#dbdee1] cursor-pointer transition-colors">10
+                  cm</button>
+                <button type="button" data-radar-cm="20"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-100 dark:bg-[#1a1a1e] dark:hover:bg-[#2b2d31] border border-zinc-300 dark:border-[#35373c] text-xs font-mono font-semibold text-zinc-700 dark:text-[#dbdee1] cursor-pointer transition-colors">20
+                  cm</button>
+                <button type="button" data-radar-cm="30"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-100 dark:bg-[#1a1a1e] dark:hover:bg-[#2b2d31] border border-zinc-300 dark:border-[#35373c] text-xs font-mono font-semibold text-zinc-700 dark:text-[#dbdee1] cursor-pointer transition-colors">30
+                  cm</button>
               </div>
             </div>
           </div>
@@ -655,15 +642,16 @@
 
         <!-- ==================== TAB 4: SKALA BENDA NYATA ==================== -->
         <section id="panel-realscale" class="hidden space-y-5">
-          <div class="rounded-2xl bg-[#111827] border border-slate-800/90 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div
+            class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs px-5 py-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-white">Skala Benda Sehari-hari</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Biar nggak cuma angka cm doang — bandingin langsung jarak 360° kamu sama bungkus Indomie sampai meja warnet.</p>
+              <h2 class="text-base font-extrabold text-zinc-900 dark:text-[#f2f3f5]">Skala Benda Sehari-hari</h2>
+              <p class="text-xs text-zinc-500 dark:text-[#b5bac1] mt-0.5">Biar nggak cuma angka cm doang — bandingin
+                langsung jarak 360° kamu sama bungkus Indomie asli sampai meja warnet.</p>
             </div>
-            <span
-              id="realscale-range-badge"
-              class="text-xs font-mono font-semibold px-3 py-1 rounded-xl bg-[#0b0f19] border border-slate-800 text-cyan-300"
-            >Skala 0 – 105 cm</span>
+            <span id="realscale-range-badge"
+              class="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-zinc-100 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#35373c] text-zinc-800 dark:text-[#dbdee1]">Skala
+              0 – 105 cm</span>
           </div>
 
           <div id="realscale-container"></div>
@@ -674,114 +662,111 @@
         <section id="panel-converter" class="hidden space-y-7">
 
           <!-- ===== BAGIAN A: SENSITIVITY CONVERTER ===== -->
-          <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 sm:p-6 space-y-6">
+          <div
+            class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-5 sm:p-6 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-white">Konverter Sensitivitas Antar Game</h2>
-                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-                  Pindah game tanpa bikin muscle memory buyar — pakai konstanta Yaw presisi penuh &amp; ramah koma desimal (<code class="text-slate-300">,</code>).
+                <h2 class="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-[#f2f3f5]">Konverter Sensitivitas
+                  Antar Game</h2>
+                <p class="text-xs sm:text-sm text-zinc-500 dark:text-[#b5bac1] mt-0.5">
+                  Pindah game tanpa bikin muscle memory buyar — pakai konstanta Yaw presisi penuh &amp; ramah koma
+                  desimal (<code
+                    class="px-1 py-0.5 rounded bg-zinc-100 dark:bg-[#1a1a1e] text-zinc-800 dark:text-[#f2f3f5]">,</code>).
                 </p>
               </div>
-              <span class="text-xs font-mono px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
+              <span
+                class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-zinc-100 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#35373c] text-zinc-700 dark:text-[#dbdee1]">
                 13 Game Terdaftar
               </span>
             </div>
 
-            <!-- 2 Kolom (Convert From & Convert To) + Tombol Swap Tengah -->
+            <!-- 2 Kolom + Tombol Swap Tengah -->
             <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-4 lg:gap-5 items-stretch">
               <!-- Kiri: Convert From -->
-              <div class="rounded-2xl bg-[#0d1424] border border-slate-800/90 p-4 sm:p-5 space-y-4">
+              <div
+                class="rounded-2xl bg-zinc-50/90 dark:bg-[#1c1d21] border border-zinc-200 dark:border-[#303238] p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Convert From (Asal)</span>
-                  <span class="text-[11px] text-slate-500">Sens sekarang</span>
+                  <span
+                    class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 dark:text-[#f2f3f5]">Convert
+                    From (Asal)</span>
+                  <span class="text-[11px] font-medium text-zinc-500 dark:text-[#949ba4]">Sens sekarang</span>
                 </div>
 
                 <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-slate-300">Game Asal</label>
+                  <label class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">Game Asal</label>
                   <div id="conv-src-game-picker"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div class="space-y-1.5">
-                    <label for="conv-src-sens" class="block text-xs font-medium text-slate-300">In-Game Sensitivity</label>
+                    <label for="conv-src-sens"
+                      class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">In-Game Sensitivity</label>
                     <div class="relative">
-                      <input
-                        type="text"
-                        inputmode="decimal"
-                        id="conv-src-sens"
-                        placeholder="mis. 1.6 atau 1,6"
-                        class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-cyan-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-white tabular-nums"
-                      />
-                      <span id="conv-src-sens-unit" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-mono text-slate-400 pointer-events-none">%</span>
+                      <input type="text" inputmode="decimal" id="conv-src-sens" placeholder="mis. 1.6 atau 1,6"
+                        class="w-full rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-300 dark:border-[#35373c] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] tabular-nums transition-all" />
+                      <span id="conv-src-sens-unit"
+                        class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-mono text-zinc-500 dark:text-[#949ba4] pointer-events-none">%</span>
                     </div>
                   </div>
 
                   <div class="space-y-1.5">
-                    <label for="conv-src-dpi" class="block text-xs font-medium text-slate-300">DPI Asal</label>
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      id="conv-src-dpi"
-                      placeholder="800"
-                      class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-cyan-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-white tabular-nums"
-                    />
+                    <label for="conv-src-dpi" class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">DPI
+                      Asal</label>
+                    <input type="text" inputmode="numeric" id="conv-src-dpi" placeholder="800"
+                      class="w-full rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-300 dark:border-[#35373c] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] tabular-nums transition-all" />
                   </div>
                 </div>
 
-                <!-- Preset cepat DPI Asal -->
                 <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span class="text-[11px] text-slate-500 mr-1">DPI cepat:</span>
-                  <button type="button" data-conv-src-dpi="400" class="px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer">400</button>
-                  <button type="button" data-conv-src-dpi="800" class="px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer">800</button>
-                  <button type="button" data-conv-src-dpi="1600" class="px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer">1600</button>
-                  <button type="button" data-conv-src-dpi="3200" class="px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer">3200</button>
+                  <span class="text-[11px] text-zinc-500 dark:text-[#949ba4] mr-1">DPI cepat:</span>
+                  <button type="button" data-conv-src-dpi="400"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer">400</button>
+                  <button type="button" data-conv-src-dpi="800"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer">800</button>
+                  <button type="button" data-conv-src-dpi="1600"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer">1600</button>
+                  <button type="button" data-conv-src-dpi="3200"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer">3200</button>
                 </div>
               </div>
 
               <!-- Tengah: Tombol Swap (⇄) -->
               <div class="flex items-center justify-center">
-                <button
-                  type="button"
-                  id="conv-swap-btn"
-                  title="Tukar Game Asal & Tujuan (hasil jadi input baru)"
+                <button type="button" id="conv-swap-btn" title="Tukar Game Asal & Tujuan (hasil jadi input baru)"
                   aria-label="Tukar Game Asal dan Tujuan"
-                  class="w-12 h-12 rounded-2xl bg-[#0b0f19] hover:bg-cyan-500/15 border border-slate-700 hover:border-cyan-500/60 text-slate-200 hover:text-cyan-300 flex items-center justify-center shadow-lg transition-all cursor-pointer"
-                >
-                  <span class="text-xl leading-none font-bold">⇄</span>
+                  class="w-12 h-12 rounded-2xl bg-white hover:bg-zinc-900 dark:bg-[#2b2d31] dark:hover:bg-orange-600 border border-zinc-300 hover:border-zinc-900 dark:border-[#3c3e45] dark:hover:border-orange-600 text-zinc-800 hover:text-white dark:text-[#f2f3f5] flex items-center justify-center shadow-sm transition-all active:scale-95 cursor-pointer">
+                  <span class="inline-block text-xl leading-none font-bold transition-transform duration-300">⇄</span>
                 </button>
               </div>
 
               <!-- Kanan: Convert To -->
-              <div class="rounded-2xl bg-[#0d1424] border border-slate-800/90 p-4 sm:p-5 space-y-4">
+              <div
+                class="rounded-2xl bg-zinc-50/90 dark:bg-[#1c1d21] border border-zinc-200 dark:border-[#303238] p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Convert To (Tujuan)</span>
-                  <span id="conv-dpi-link-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                  <span
+                    class="text-xs font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400">Convert
+                    To (Tujuan)</span>
+                  <span id="conv-dpi-link-badge"
+                    class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
                     DPI ikut Asal
                   </span>
-                  <button
-                    type="button"
-                    id="conv-dpi-relink-btn"
-                    class="hidden text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 cursor-pointer"
-                  >
+                  <button type="button" id="conv-dpi-relink-btn"
+                    class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-[#f2f3f5] dark:hover:bg-white text-white dark:text-[#18181b] cursor-pointer transition-colors">
                     Samakan DPI
                   </button>
                 </div>
 
                 <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-slate-300">Game Tujuan</label>
+                  <label class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">Game Tujuan</label>
                   <div id="conv-dst-game-picker"></div>
                 </div>
 
                 <div class="space-y-1.5">
-                  <label for="conv-dst-dpi" class="block text-xs font-medium text-slate-300">DPI Tujuan</label>
-                  <input
-                    type="text"
-                    inputmode="numeric"
-                    id="conv-dst-dpi"
-                    placeholder="800"
-                    class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-cyan-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-white tabular-nums"
-                  />
-                  <p class="text-[11px] text-slate-500">
+                  <label for="conv-dst-dpi" class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">DPI
+                    Tujuan</label>
+                  <input type="text" inputmode="numeric" id="conv-dst-dpi" placeholder="800"
+                    class="w-full rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-300 dark:border-[#35373c] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] tabular-nums transition-all" />
+                  <p class="text-[11px] text-zinc-500 dark:text-[#949ba4]">
                     Biarkan sama dengan DPI Asal, atau ketik DPI baru kalau sekalian ganti DPI mouse.
                   </p>
                 </div>
@@ -789,92 +774,111 @@
             </div>
 
             <!-- Kotak Hasil Utama (Real-Time) -->
-            <div class="rounded-2xl bg-gradient-to-br from-cyan-500/10 via-[#0b0f19] to-rose-500/5 border border-cyan-500/35 p-5 sm:p-6 space-y-5">
+            <div
+              class="rounded-2xl bg-gradient-to-br from-orange-50/70 via-white to-zinc-50 dark:from-orange-500/10 dark:via-[#1c1d21] dark:to-[#1a1a1e] border border-orange-200/90 dark:border-orange-500/30 p-5 sm:p-6 space-y-5 shadow-xs">
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="space-y-1">
-                  <div class="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400">
                     Converted Sensitivity
                   </div>
-                  <div id="conv-result-game-label" class="text-xs text-slate-400">Valorant • 800 DPI</div>
-                  <div id="conv-invalid-hint" class="hidden text-xs font-medium text-amber-300 pt-1">
+                  <div id="conv-result-game-label" class="text-xs font-medium text-zinc-500 dark:text-[#b5bac1]">
+                    Valorant • 800 DPI</div>
+                  <div id="conv-invalid-hint"
+                    class="hidden text-xs font-semibold text-amber-700 dark:text-amber-400 pt-1">
                     Masukkan angka DPI &amp; Sensitivity lebih dari 0 ya.
                   </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                  <div
-                    id="conv-result-main"
-                    class="font-mono text-4xl sm:text-5xl font-extrabold tracking-tight text-white tabular-nums"
-                  >0.503</div>
-                  <button
-                    type="button"
-                    id="conv-copy-btn"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-lg shadow-cyan-500/20 cursor-pointer"
-                  >
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <div class="flex items-center gap-3.5">
+                  <div id="conv-result-main"
+                    class="font-mono text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-[#f2f3f5] tabular-nums">
+                    0.503</div>
+                  <button type="button" id="conv-copy-btn"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-[#f2f3f5] dark:hover:bg-white text-white dark:text-[#18181b] font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
                     <span>Copy</span>
                   </button>
                 </div>
               </div>
 
               <!-- Grid Detail Presisi -->
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 pt-4 border-t border-slate-800/80">
-                <div class="rounded-xl bg-[#0b0f19]/90 border border-slate-800/80 p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Exact Sens</div>
-                  <div id="conv-exact-sens" class="font-mono text-xs sm:text-sm font-bold text-cyan-300 tabular-nums">—</div>
+              <div
+                class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 pt-4 border-t border-zinc-200/80 dark:border-[#32343a]">
+                <div class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#303238] p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e] mb-0.5">
+                    Exact Sens</div>
+                  <div id="conv-exact-sens"
+                    class="font-mono text-xs sm:text-sm font-extrabold text-orange-600 dark:text-orange-400 tabular-nums">
+                    —</div>
                 </div>
-                <div class="rounded-xl bg-[#0b0f19]/90 border border-slate-800/80 p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">cm/360°</div>
-                  <div id="conv-cm360" class="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">—</div>
+                <div class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#303238] p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e] mb-0.5">
+                    cm/360°</div>
+                  <div id="conv-cm360"
+                    class="font-mono text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-[#f2f3f5] tabular-nums">—
+                  </div>
                 </div>
-                <div class="rounded-xl bg-[#0b0f19]/90 border border-slate-800/80 p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">in/360°</div>
-                  <div id="conv-in360" class="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">—</div>
+                <div class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#303238] p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e] mb-0.5">
+                    in/360°</div>
+                  <div id="conv-in360"
+                    class="font-mono text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-[#f2f3f5] tabular-nums">—
+                  </div>
                 </div>
-                <div class="rounded-xl bg-[#0b0f19]/90 border border-slate-800/80 p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Counts/360°</div>
-                  <div id="conv-counts360" class="font-mono text-xs sm:text-sm font-bold text-slate-200 tabular-nums">—</div>
+                <div class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#303238] p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e] mb-0.5">
+                    Counts/360°</div>
+                  <div id="conv-counts360"
+                    class="font-mono text-xs sm:text-sm font-bold text-zinc-700 dark:text-[#dbdee1] tabular-nums">—
+                  </div>
                 </div>
-                <div class="rounded-xl bg-[#0b0f19]/90 border border-slate-800/80 p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Deg/Count</div>
-                  <div id="conv-degpercount" class="font-mono text-xs sm:text-sm font-bold text-slate-200 tabular-nums">—</div>
+                <div class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#303238] p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e] mb-0.5">
+                    Deg/Count</div>
+                  <div id="conv-degpercount"
+                    class="font-mono text-xs sm:text-sm font-bold text-zinc-700 dark:text-[#dbdee1] tabular-nums">—
+                  </div>
                 </div>
-                <div class="rounded-xl bg-[#0b0f19]/90 border border-slate-800/80 p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Source eDPI</div>
-                  <div id="conv-src-edpi" class="font-mono text-xs sm:text-sm font-bold text-slate-200 tabular-nums">—</div>
+                <div class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#303238] p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e] mb-0.5">
+                    Source eDPI</div>
+                  <div id="conv-src-edpi"
+                    class="font-mono text-xs sm:text-sm font-bold text-zinc-700 dark:text-[#dbdee1] tabular-nums">—
+                  </div>
                 </div>
-                <div class="rounded-xl bg-[#0b0f19]/90 border border-slate-800/80 p-3">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Target eDPI</div>
-                  <div id="conv-dst-edpi" class="font-mono text-xs sm:text-sm font-bold text-rose-300 tabular-nums">—</div>
+                <div class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#303238] p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e] mb-0.5">
+                    Target eDPI</div>
+                  <div id="conv-dst-edpi"
+                    class="font-mono text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">—
+                  </div>
                 </div>
               </div>
 
-              <!-- Integrasi Pergeseran: Kirim ke Simulator 3D -->
-              <div class="pt-4 border-t border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="text-xs text-slate-400">
-                  <strong class="text-slate-200">Kirim ke Simulator 3D:</strong>
-                  <span class="hidden sm:inline">Slot A (<span id="conv-slot-a-name" class="text-slate-300"></span>) • Slot B (<span id="conv-slot-b-name" class="text-slate-300"></span>)</span>
+              <!-- Integrasi Pergeseran -->
+              <div
+                class="pt-4 border-t border-zinc-200/80 dark:border-[#32343a] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="text-xs text-zinc-500 dark:text-[#949ba4]">
+                  <strong class="text-zinc-900 dark:text-[#f2f3f5]">Kirim ke Simulator 3D:</strong>
+                  <span class="hidden sm:inline">Slot A (<span id="conv-slot-a-name"
+                      class="text-zinc-700 dark:text-[#dbdee1] font-medium"></span>) • Slot B (<span
+                      id="conv-slot-b-name" class="text-zinc-700 dark:text-[#dbdee1] font-medium"></span>)</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    id="conv-send-a"
-                    class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition-all active:scale-95 cursor-pointer"
-                  >
+                  <button type="button" id="conv-send-a"
+                    class="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 dark:bg-[#2b2d31] dark:hover:bg-[#35373c] border border-zinc-300 dark:border-[#3c3e45] text-xs font-semibold text-zinc-800 dark:text-[#f2f3f5] transition-all active:scale-95 cursor-pointer">
                     Kirim ke Profil A
                   </button>
-                  <button
-                    type="button"
-                    id="conv-send-b"
-                    class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition-all active:scale-95 cursor-pointer"
-                  >
+                  <button type="button" id="conv-send-b"
+                    class="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 dark:bg-[#2b2d31] dark:hover:bg-[#35373c] border border-zinc-300 dark:border-[#3c3e45] text-xs font-semibold text-zinc-800 dark:text-[#f2f3f5] transition-all active:scale-95 cursor-pointer">
                     Kirim ke Profil B
                   </button>
-                  <button
-                    type="button"
-                    id="conv-send-both-3d"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/45 text-xs font-bold text-cyan-300 transition-all active:scale-95 cursor-pointer"
-                  >
+                  <button type="button" id="conv-send-both-3d"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer">
                     <span>Test Asal vs Hasil di 3D Arena →</span>
                   </button>
                 </div>
@@ -882,270 +886,279 @@
             </div>
 
             <!-- Multi-Game Cheat Sheet -->
-            <div class="rounded-2xl bg-[#0d1424] border border-slate-800/90 overflow-hidden">
-              <div class="px-4 sm:px-5 py-3.5 border-b border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div
+              class="rounded-2xl bg-white dark:bg-[#1c1d21] border border-zinc-200 dark:border-[#32343a] overflow-hidden">
+              <div
+                class="px-4 sm:px-5 py-3.5 border-b border-zinc-200 dark:border-[#32343a] bg-zinc-50/70 dark:bg-[#222327] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 class="text-sm font-bold text-white">Multi-Game Cheat Sheet</h3>
-                  <p class="text-xs text-slate-400">
-                    Sens setara di semua 13 game pada <strong id="conv-cheat-dpi-label" class="font-mono text-cyan-300">800 DPI</strong> — klik baris untuk jadikan Game Tujuan.
+                  <h3 class="text-sm font-extrabold text-zinc-900 dark:text-[#f2f3f5]">Multi-Game Cheat Sheet</h3>
+                  <p class="text-xs text-zinc-500 dark:text-[#b5bac1]">
+                    Sens setara di semua 13 game pada <strong id="conv-cheat-dpi-label"
+                      class="font-mono text-zinc-900 dark:text-[#f2f3f5]">800 DPI</strong> — klik baris untuk jadikan
+                    Game Tujuan.
                   </p>
                 </div>
-                <input
-                  type="text"
-                  id="conv-cheat-search"
-                  placeholder="Filter game..."
-                  class="w-full sm:w-52 rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500"
-                />
+                <input type="text" id="conv-cheat-search" placeholder="Filter game..."
+                  class="w-full sm:w-52 rounded-xl bg-white dark:bg-[#1a1a1e] border border-zinc-300 dark:border-[#35373c] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-3 py-1.5 text-xs text-zinc-900 dark:text-[#f2f3f5] placeholder-zinc-400 dark:placeholder-[#80848e]" />
               </div>
 
               <div class="overflow-x-auto">
                 <table class="w-full text-left">
                   <thead>
-                    <tr class="border-b border-slate-800/80 bg-[#0b0f19]/70 text-[11px] uppercase tracking-wider text-slate-400">
-                      <th class="py-2.5 px-4 font-semibold">Game</th>
-                      <th class="py-2.5 px-4 font-semibold text-right">Sens Setara</th>
-                      <th class="py-2.5 px-4 font-semibold text-right hidden sm:table-cell">eDPI</th>
-                      <th class="py-2.5 px-4 font-semibold text-right hidden md:table-cell">Yaw</th>
-                      <th class="py-2.5 px-4 font-semibold text-right w-20">Aksi</th>
+                    <tr
+                      class="border-b border-zinc-200 dark:border-[#32343a] bg-zinc-50 dark:bg-[#1a1a1e] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-[#949ba4]">
+                      <th class="py-2.5 px-4 font-bold">Game</th>
+                      <th class="py-2.5 px-4 font-bold text-right">Sens Setara</th>
+                      <th class="py-2.5 px-4 font-bold text-right hidden sm:table-cell">eDPI</th>
+                      <th class="py-2.5 px-4 font-bold text-right hidden md:table-cell">Yaw</th>
+                      <th class="py-2.5 px-4 font-bold text-right w-20">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody id="conv-cheat-body" class="divide-y divide-slate-800/60"></tbody>
+                  <tbody id="conv-cheat-body" class="divide-y divide-zinc-100 dark:divide-[#2e3036]"></tbody>
                 </table>
               </div>
             </div>
           </div>
 
-          <!-- ===== BAGIAN B: KALKULATOR eDPI & DPI SWAPPER (2 KARTU LEGA) ===== -->
+          <!-- ===== BAGIAN B: KALKULATOR eDPI & DPI SWAPPER ===== -->
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
 
             <!-- B1: eDPI Calculator -->
-            <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 sm:p-6 space-y-5">
+            <div
+              class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-5 sm:p-6 space-y-5">
               <div>
-                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-400">Mode 1</span>
-                <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">Kalkulator eDPI &amp; Gaya Aim</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Cek eDPI, cm/360°, kategori gaya aim, dan posisi kamu dibanding rentang umum pro player.</p>
+                <span
+                  class="text-[11px] font-mono font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Mode
+                  1</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-[#f2f3f5] mt-0.5">Kalkulator eDPI
+                  &amp; Gaya Aim</h3>
+                <p class="text-xs text-zinc-500 dark:text-[#b5bac1] mt-0.5">Cek eDPI, cm/360°, kategori gaya aim, dan
+                  posisi kamu dibanding rentang umum pro player.</p>
               </div>
 
               <div class="space-y-4">
                 <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-slate-300">Game</label>
+                  <label class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">Game</label>
                   <div id="edpi-game-picker"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div class="space-y-1.5">
-                    <label for="edpi-dpi-input" class="block text-xs font-medium text-slate-300">Mouse DPI</label>
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      id="edpi-dpi-input"
-                      placeholder="800"
-                      class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-cyan-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-white tabular-nums"
-                    />
+                    <label for="edpi-dpi-input"
+                      class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">Mouse DPI</label>
+                    <input type="text" inputmode="numeric" id="edpi-dpi-input" placeholder="800"
+                      class="w-full rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] focus:bg-white dark:focus:bg-[#16171a] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] tabular-nums transition-all" />
                   </div>
                   <div class="space-y-1.5">
-                    <label for="edpi-sens-input" class="block text-xs font-medium text-slate-300">In-Game Sens</label>
+                    <label for="edpi-sens-input"
+                      class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">In-Game Sens</label>
                     <div class="relative">
-                      <input
-                        type="text"
-                        inputmode="decimal"
-                        id="edpi-sens-input"
-                        placeholder="0.35"
-                        class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-cyan-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-white tabular-nums"
-                      />
-                      <span id="edpi-sens-unit" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-mono text-slate-400 pointer-events-none">%</span>
+                      <input type="text" inputmode="decimal" id="edpi-sens-input" placeholder="0.35"
+                        class="w-full rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] focus:bg-white dark:focus:bg-[#16171a] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] tabular-nums transition-all" />
+                      <span id="edpi-sens-unit"
+                        class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-mono text-zinc-500 dark:text-[#949ba4] pointer-events-none">%</span>
                     </div>
                   </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[11px] text-slate-500 mr-1">DPI cepat:</span>
-                  <button type="button" data-edpi-dpi="400" class="px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer">400</button>
-                  <button type="button" data-edpi-dpi="800" class="px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer">800</button>
-                  <button type="button" data-edpi-dpi="1600" class="px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer">1600</button>
-                  <button type="button" data-edpi-dpi="3200" class="px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors cursor-pointer">3200</button>
+                  <span class="text-[11px] text-zinc-500 dark:text-[#949ba4] mr-1">DPI cepat:</span>
+                  <button type="button" data-edpi-dpi="400"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer">400</button>
+                  <button type="button" data-edpi-dpi="800"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer">800</button>
+                  <button type="button" data-edpi-dpi="1600"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer">1600</button>
+                  <button type="button" data-edpi-dpi="3200"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer">3200</button>
                 </div>
               </div>
 
-              <div id="edpi-invalid-hint" class="hidden text-xs font-medium text-amber-300">
+              <div id="edpi-invalid-hint" class="hidden text-xs font-semibold text-amber-700 dark:text-amber-400">
                 Masukkan angka DPI &amp; Sens lebih dari 0 untuk menghitung.
               </div>
 
               <!-- Hasil eDPI + Metrik -->
-              <div class="rounded-2xl bg-[#0b0f19] border border-slate-800/90 p-4 space-y-4">
+              <div
+                class="rounded-2xl bg-zinc-50 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#303238] p-4 space-y-4">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
-                    <div class="text-[10px] uppercase tracking-wider text-slate-500">eDPI</div>
-                    <div id="edpi-val-out" class="font-mono text-2xl font-extrabold text-cyan-300 tabular-nums mt-0.5">—</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e]">eDPI
+                    </div>
+                    <div id="edpi-val-out"
+                      class="font-mono text-2xl font-extrabold text-orange-600 dark:text-orange-400 tabular-nums mt-0.5">
+                      —</div>
                   </div>
                   <div>
-                    <div class="text-[10px] uppercase tracking-wider text-slate-500">cm/360°</div>
-                    <div id="edpi-cm-out" class="font-mono text-lg font-bold text-white tabular-nums mt-1">—</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e]">
+                      cm/360°</div>
+                    <div id="edpi-cm-out"
+                      class="font-mono text-lg font-extrabold text-zinc-900 dark:text-[#f2f3f5] tabular-nums mt-1">—
+                    </div>
                   </div>
                   <div>
-                    <div class="text-[10px] uppercase tracking-wider text-slate-500">in/360°</div>
-                    <div id="edpi-in-out" class="font-mono text-lg font-bold text-slate-200 tabular-nums mt-1">—</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e]">
+                      in/360°</div>
+                    <div id="edpi-in-out"
+                      class="font-mono text-lg font-bold text-zinc-700 dark:text-[#dbdee1] tabular-nums mt-1">—</div>
                   </div>
                   <div>
-                    <div class="text-[10px] uppercase tracking-wider text-slate-500">Counts/360°</div>
-                    <div id="edpi-counts-out" class="font-mono text-base font-semibold text-slate-300 tabular-nums mt-1.5">—</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#80848e]">
+                      Counts/360°</div>
+                    <div id="edpi-counts-out"
+                      class="font-mono text-base font-semibold text-zinc-600 dark:text-[#b5bac1] tabular-nums mt-1.5">—
+                    </div>
                   </div>
                 </div>
 
-                <!-- Kategori Gaya Aim -->
-                <div class="pt-3.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <span id="edpi-style-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg border text-xs font-bold">—</span>
-                  <span id="edpi-style-desc" class="text-xs text-slate-400"></span>
+                <div
+                  class="pt-3.5 border-t border-zinc-200/80 dark:border-[#303238] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span id="edpi-style-badge"
+                    class="inline-flex items-center px-2.5 py-1 rounded-lg border text-xs font-bold shrink-0">—</span>
+                  <span id="edpi-style-desc" class="text-xs text-zinc-600 dark:text-[#b5bac1]"></span>
                 </div>
 
-                <!-- Pro Range Gauge -->
-                <div class="pt-3.5 border-t border-slate-800/80 space-y-2">
+                <div class="pt-3.5 border-t border-zinc-200/80 dark:border-[#303238] space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Perbandingan Rentang Pro</span>
+                    <span
+                      class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#949ba4]">Perbandingan
+                      Rentang Pro</span>
                   </div>
-                  <div id="edpi-pro-verdict" class="text-xs font-semibold text-emerald-300"></div>
+                  <div id="edpi-pro-verdict" class="text-xs font-bold text-emerald-700 dark:text-emerald-400"></div>
 
-                  <div class="relative h-3 rounded-full bg-slate-900 border border-slate-800 overflow-visible my-2">
-                    <!-- Zona pro -->
-                    <div
-                      id="edpi-pro-zone"
-                      class="absolute top-0 bottom-0 rounded-full bg-emerald-500/30 border border-emerald-400/50"
-                    ></div>
-                    <!-- Rata-rata pro -->
-                    <div
-                      id="edpi-pro-avg"
-                      title="Rata-rata pro"
-                      class="absolute -top-0.5 -bottom-0.5 w-0.5 bg-emerald-300/80"
-                    ></div>
-                    <!-- Marker eDPI user -->
-                    <div
-                      id="edpi-pro-user"
-                      title="Posisi eDPI kamu"
-                      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-cyan-400 border-2 border-white shadow-[0_0_10px_rgba(34,211,238,0.9)] transition-all duration-200"
-                    ></div>
+                  <div
+                    class="relative h-3 rounded-full bg-zinc-200 dark:bg-[#2b2d31] border border-zinc-300/80 dark:border-[#3c3e45] overflow-visible my-2">
+                    <div id="edpi-pro-zone"
+                      class="absolute top-0 bottom-0 rounded-full bg-emerald-500/30 border border-emerald-600/50 dark:border-emerald-400/50 transition-all duration-300">
+                    </div>
+                    <div id="edpi-pro-avg" title="Rata-rata pro"
+                      class="absolute -top-0.5 -bottom-0.5 w-0.5 bg-emerald-700 dark:bg-emerald-300"></div>
+                    <div id="edpi-pro-user" title="Posisi eDPI kamu"
+                      class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-zinc-900 dark:bg-orange-500 border-2 border-white shadow-md transition-all duration-300 ease-out">
+                    </div>
                   </div>
 
-                  <div id="edpi-pro-labels" class="flex items-center justify-between text-[10px] font-mono text-slate-500"></div>
-                  <p id="edpi-pro-note" class="text-[11px] text-slate-500 leading-relaxed"></p>
+                  <div id="edpi-pro-labels"
+                    class="flex items-center justify-between text-[10px] font-mono text-zinc-500 dark:text-[#949ba4]">
+                  </div>
+                  <p id="edpi-pro-note" class="text-[11px] text-zinc-500 dark:text-[#949ba4] leading-relaxed"></p>
                 </div>
 
-                <!-- Kirim cepat ke Simulator -->
-                <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    id="edpi-send-a"
-                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
-                  >
+                <div class="pt-3 border-t border-zinc-200/80 dark:border-[#303238] flex flex-wrap items-center gap-2">
+                  <button type="button" id="edpi-send-a"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-900 dark:bg-[#2b2d31] dark:hover:bg-[#35373c] border border-zinc-300 hover:border-zinc-900 dark:border-[#3c3e45] text-xs font-semibold text-zinc-700 hover:text-white dark:text-[#dbdee1] dark:hover:text-white transition-colors cursor-pointer">
                     Kirim ke Profil A
                   </button>
-                  <button
-                    type="button"
-                    id="edpi-send-b"
-                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
-                  >
+                  <button type="button" id="edpi-send-b"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-900 dark:bg-[#2b2d31] dark:hover:bg-[#35373c] border border-zinc-300 hover:border-zinc-900 dark:border-[#3c3e45] text-xs font-semibold text-zinc-700 hover:text-white dark:text-[#dbdee1] dark:hover:text-white transition-colors cursor-pointer">
                     Kirim ke Profil B
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- B2: DPI Swapper ("Ganti DPI, Aim Tetap Sama") -->
-            <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 sm:p-6 space-y-5">
+            <!-- B2: DPI Swapper -->
+            <div
+              class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs p-5 sm:p-6 space-y-5">
               <div>
-                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400">Mode 2</span>
-                <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">DPI Swapper — Ganti DPI, Aim Tetap Sama</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Mau naik dari 800 ke 1600 DPI biar polling lebih mulus tapi sens in-game nggak berubah? Hitung instan di sini.</p>
+                <span
+                  class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Mode
+                  2</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-[#f2f3f5] mt-0.5">DPI Swapper —
+                  Ganti DPI, Aim Tetap Sama</h3>
+                <p class="text-xs text-zinc-500 dark:text-[#b5bac1] mt-0.5">Mau naik dari 800 ke 1600 DPI biar polling
+                  lebih mulus tapi sens in-game nggak berubah? Hitung instan di sini.</p>
               </div>
 
               <div class="space-y-4">
                 <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-slate-300">Referensi Game (opsional untuk cm/360° &amp; pembulatan)</label>
+                  <label class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">Referensi Game (opsional
+                    untuk cm/360° &amp; pembulatan)</label>
                   <div id="swapper-game-picker"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div class="space-y-1.5">
-                    <label for="swapper-old-dpi" class="block text-xs font-medium text-slate-300">DPI Lama</label>
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      id="swapper-old-dpi"
-                      placeholder="800"
-                      class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-cyan-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-white tabular-nums"
-                    />
+                    <label for="swapper-old-dpi"
+                      class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">DPI Lama</label>
+                    <input type="text" inputmode="numeric" id="swapper-old-dpi" placeholder="800"
+                      class="w-full rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] focus:bg-white dark:focus:bg-[#16171a] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] tabular-nums transition-all" />
                   </div>
                   <div class="space-y-1.5">
-                    <label for="swapper-old-sens" class="block text-xs font-medium text-slate-300">Sens Lama</label>
+                    <label for="swapper-old-sens"
+                      class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">Sens Lama</label>
                     <div class="relative">
-                      <input
-                        type="text"
-                        inputmode="decimal"
-                        id="swapper-old-sens"
-                        placeholder="1.0"
-                        class="w-full rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-cyan-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-white tabular-nums"
-                      />
-                      <span id="swapper-old-sens-unit" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-mono text-slate-400 pointer-events-none">%</span>
+                      <input type="text" inputmode="decimal" id="swapper-old-sens" placeholder="1.0"
+                        class="w-full rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] focus:bg-white dark:focus:bg-[#16171a] focus:border-zinc-900 dark:focus:border-orange-500 focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-orange-500/20 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-zinc-900 dark:text-[#f2f3f5] tabular-nums transition-all" />
+                      <span id="swapper-old-sens-unit"
+                        class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-mono text-zinc-500 dark:text-[#949ba4] pointer-events-none">%</span>
                     </div>
                   </div>
                 </div>
 
                 <div class="space-y-2">
-                  <label for="swapper-new-dpi" class="block text-xs font-medium text-slate-300">DPI Baru</label>
+                  <label for="swapper-new-dpi" class="block text-xs font-semibold text-zinc-700 dark:text-[#dbdee1]">DPI
+                    Baru</label>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      id="swapper-new-dpi"
-                      placeholder="1600"
-                      class="w-full sm:w-36 rounded-xl bg-[#0b0f19] border border-slate-800 focus:border-emerald-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold text-emerald-300 tabular-nums"
-                    />
+                    <input type="text" inputmode="numeric" id="swapper-new-dpi" placeholder="1600"
+                      class="w-full sm:w-36 rounded-xl bg-zinc-50 hover:bg-white dark:bg-[#1a1a1e] dark:hover:bg-[#16171a] border border-zinc-300 dark:border-[#35373c] focus:bg-white dark:focus:bg-[#16171a] focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums transition-all" />
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <button type="button" data-swapper-new-dpi="400" class="px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-colors cursor-pointer">400</button>
-                      <button type="button" data-swapper-new-dpi="800" class="px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-colors cursor-pointer">800</button>
-                      <button type="button" data-swapper-new-dpi="1600" class="px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-colors cursor-pointer">1600</button>
-                      <button type="button" data-swapper-new-dpi="3200" class="px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-colors cursor-pointer">3200</button>
+                      <button type="button" data-swapper-new-dpi="400"
+                        class="px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-colors cursor-pointer">400</button>
+                      <button type="button" data-swapper-new-dpi="800"
+                        class="px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-colors cursor-pointer">800</button>
+                      <button type="button" data-swapper-new-dpi="1600"
+                        class="px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-colors cursor-pointer">1600</button>
+                      <button type="button" data-swapper-new-dpi="3200"
+                        class="px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-colors cursor-pointer">3200</button>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div id="swapper-invalid-hint" class="hidden text-xs font-medium text-amber-300">
+              <div id="swapper-invalid-hint" class="hidden text-xs font-semibold text-amber-700 dark:text-amber-400">
                 Isi DPI Lama, Sens Lama, dan DPI Baru dengan angka lebih dari 0 ya.
               </div>
 
               <!-- Hasil Sens Baru -->
-              <div class="rounded-2xl bg-gradient-to-br from-emerald-500/10 via-[#0b0f19] to-cyan-500/5 border border-emerald-500/35 p-5 space-y-4">
+              <div
+                class="rounded-2xl bg-gradient-to-br from-emerald-50/75 via-white to-zinc-50 dark:from-emerald-500/12 dark:via-[#1c1d21] dark:to-[#1a1a1e] border border-emerald-200 dark:border-emerald-500/30 p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Sens Baru (Target)</div>
-                    <div id="swapper-result-exact" class="text-xs font-mono text-slate-400 mt-0.5 tabular-nums">Exact: —</div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                      Sens Baru (Target)</div>
+                    <div id="swapper-result-exact"
+                      class="text-xs font-mono text-zinc-500 dark:text-[#949ba4] mt-0.5 tabular-nums">Exact: —</div>
                   </div>
 
                   <div class="flex items-center gap-3">
-                    <div id="swapper-result-main" class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums">—</div>
-                    <button
-                      type="button"
-                      id="swapper-copy-btn"
-                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all active:scale-95 cursor-pointer"
-                    >
-                      Copy
+                    <div id="swapper-result-main"
+                      class="font-mono text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-[#f2f3f5] tabular-nums">
+                      —</div>
+                    <button type="button" id="swapper-copy-btn"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-[#f2f3f5] dark:hover:bg-white text-white dark:text-[#18181b] font-bold text-xs transition-all active:scale-95 cursor-pointer">
+                      <span>Copy</span>
                     </button>
                   </div>
                 </div>
 
-                <!-- Jaminan 100% Identik -->
-                <div class="pt-3.5 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  <div class="rounded-xl bg-[#0b0f19]/90 border border-emerald-500/20 px-3 py-2 flex items-center gap-2">
-                    <span class="text-emerald-400 font-bold">✓</span>
-                    <span id="swapper-verify-edpi" class="font-mono text-slate-200 tabular-nums">—</span>
+                <div
+                  class="pt-3.5 border-t border-zinc-200/80 dark:border-[#303238] grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div
+                    class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-emerald-200 dark:border-emerald-500/25 px-3 py-2 flex items-center gap-2">
+                    <span class="text-emerald-600 dark:text-emerald-400 font-extrabold">✓</span>
+                    <span id="swapper-verify-edpi"
+                      class="font-mono font-semibold text-zinc-800 dark:text-[#f2f3f5] tabular-nums">—</span>
                   </div>
-                  <div class="rounded-xl bg-[#0b0f19]/90 border border-emerald-500/20 px-3 py-2 flex items-center gap-2">
-                    <span class="text-emerald-400 font-bold">✓</span>
-                    <span id="swapper-verify-cm" class="font-mono text-slate-200 tabular-nums">—</span>
+                  <div
+                    class="rounded-xl bg-white dark:bg-[#1a1a1e] border border-emerald-200 dark:border-emerald-500/25 px-3 py-2 flex items-center gap-2">
+                    <span class="text-emerald-600 dark:text-emerald-400 font-extrabold">✓</span>
+                    <span id="swapper-verify-cm"
+                      class="font-mono font-semibold text-zinc-800 dark:text-[#f2f3f5] tabular-nums">—</span>
                   </div>
                 </div>
 
-                <div class="text-[11px] font-mono text-slate-500">
+                <div class="text-[11px] font-mono text-zinc-500 dark:text-[#949ba4]">
                   Rumus: Sens Baru = Sens Lama × (DPI Lama / DPI Baru)
                 </div>
               </div>
@@ -1157,62 +1170,78 @@
   </div>
 
   <!-- ================= FOOTER ================= -->
-  <footer class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-6 mt-6 border-t border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+  <footer
+    class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-6 mt-6 border-t border-zinc-200 dark:border-[#2e3036] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-[#949ba4]">
     <div class="flex items-center gap-2.5">
-      <img src="./Assets/Mornye-PE-Lab.avif" alt="PE-Lab" class="w-4 h-4 object-contain opacity-85" />
+      <img src="./Assets/Mornye-PE-Lab.avif" alt="PE-Lab" class="w-4 h-4 object-contain" />
       <span>
-        <strong class="text-slate-300">Pergeseran</strong> • Bagian dari ekosistem
-        <a
-          href="https://fikrisalim-ra.github.io/PE-LAB/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-cyan-400 hover:text-cyan-300 font-semibold underline decoration-cyan-500/40 underline-offset-2 transition-colors"
-        >PE-Lab</a>
+        <strong class="text-zinc-800 dark:text-[#f2f3f5]">Pergeseran</strong> • Bagian dari ekosistem
+        <a href="https://fikrisalim-ra.github.io/PE-LAB/" target="_blank" rel="noopener noreferrer"
+          class="text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300 font-bold underline decoration-orange-500/40 underline-offset-2 transition-colors">PE-Lab</a>
       </span>
     </div>
-    <span>100% Client-Side • Data profil tersimpan lokal di browsermu</span>
+    <span>100% Client-Side • Data profil &amp; pilihan tema tersimpan lokal di browsermu</span>
   </footer>
 
   <!-- ================= MODAL EXPORT KARTU PNG ================= -->
   <div id="export-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4">
-    <div id="export-modal-backdrop" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
-    <div class="relative z-10 w-full max-w-4xl rounded-2xl bg-[#111827] border border-slate-700/90 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+    <div id="export-modal-backdrop" class="absolute inset-0 bg-zinc-900/50 dark:bg-black/70 backdrop-blur-xs"></div>
+    <div id="export-modal-card"
+      class="relative z-10 w-full max-w-4xl rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-2xl overflow-hidden">
+      <div
+        class="px-5 py-4 border-b border-zinc-200 dark:border-[#32343a] flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm sm:text-base font-bold text-white">Export Kartu Perbandingan (16:9 PNG)</h3>
-          <p class="text-xs text-slate-400">Resolusi 1280×720 — pas banget buat dipamerin atau debat sens di Discord!</p>
+          <h3 class="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-[#f2f3f5]">Export Kartu Perbandingan
+            (16:9 PNG)</h3>
+          <p class="text-xs text-zinc-500 dark:text-[#b5bac1]">Resolusi 1280×720 — pilih gaya kartu Light atau Discord
+            Dark sesukamu!</p>
         </div>
-        <button
-          type="button"
-          id="export-modal-close"
-          aria-label="Tutup modal"
-          class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
+        <div class="flex items-center gap-2.5">
+          <!-- Pilihan Tema Kartu PNG -->
+          <div
+            class="inline-flex rounded-xl bg-zinc-100 dark:bg-[#1a1a1e] border border-zinc-200 dark:border-[#32343a] p-1 text-xs font-semibold">
+            <button type="button" id="export-theme-light"
+              class="px-2.5 py-1 rounded-lg transition-all cursor-pointer">☀️ Light</button>
+            <button type="button" id="export-theme-dark" class="px-2.5 py-1 rounded-lg transition-all cursor-pointer">🌙
+              Discord Dark</button>
+          </div>
+
+          <button type="button" id="export-modal-close" aria-label="Tutup modal"
+            class="w-8 h-8 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-[#2b2d31] dark:hover:bg-[#35373c] border border-zinc-200 dark:border-[#383a40] text-zinc-600 hover:text-zinc-900 dark:text-[#b5bac1] dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <div class="p-4 sm:p-5 bg-[#0b0f19]">
-        <div class="rounded-xl overflow-hidden border border-slate-800 shadow-lg bg-[#0b0f19]">
+      <div class="p-4 sm:p-5 bg-zinc-100 dark:bg-[#16171a]">
+        <div
+          class="rounded-xl overflow-hidden border border-zinc-200 dark:border-[#32343a] shadow-sm bg-white dark:bg-[#1a1a1e]">
           <canvas id="export-preview-canvas" class="w-full h-auto block"></canvas>
         </div>
       </div>
 
-      <div class="px-5 py-4 border-t border-slate-800 flex flex-wrap items-center justify-end gap-2.5 bg-[#111827]">
-        <button
-          type="button"
-          id="export-copy-btn"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-white transition-all active:scale-95 cursor-pointer"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+      <div
+        class="px-5 py-4 border-t border-zinc-200 dark:border-[#32343a] flex flex-wrap items-center justify-end gap-2.5 bg-white dark:bg-[#222327]">
+        <button type="button" id="export-copy-btn"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/90 dark:bg-[#2b2d31] dark:hover:bg-[#35373c] border border-zinc-200 dark:border-[#3c3e45] text-xs sm:text-sm font-semibold text-zinc-800 dark:text-[#f2f3f5] transition-all active:scale-95 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
           <span>Copy Image to Clipboard</span>
         </button>
-        <button
-          type="button"
-          id="export-download-btn"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-lg shadow-cyan-500/20 cursor-pointer"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <button type="button" id="export-download-btn"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-sm shadow-orange-600/20 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
           <span>Download PNG</span>
         </button>
       </div>
@@ -1220,14 +1249,13 @@
   </div>
 
   <!-- ================= TOAST NOTIFICATION ================= -->
-  <div
-    id="toast-container"
-    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-cyan-500/40 text-xs sm:text-sm font-medium text-slate-100 shadow-2xl shadow-black/60 backdrop-blur-md pointer-events-none"
-  >
+  <div id="toast-container"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-[#f2f3f5] border border-zinc-800 dark:border-white text-xs sm:text-sm font-semibold text-white dark:text-[#18181b] shadow-xl shadow-zinc-900/25 dark:shadow-black/40 pointer-events-none">
     <span id="toast-message"></span>
   </div>
 
   <!-- Main ES Module Entry -->
   <script type="module" src="./js/main.js"></script>
 </body>
+
 </html>

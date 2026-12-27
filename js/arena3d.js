@@ -1,6 +1,6 @@
 /**
- * Pergeseran (PE-Lab) — Tab 1: 3D Arena (Split-Screen Three.js)
- * 1 Scene + 2 Camera dengan renderer.setScissor() untuk perbandingan 60-144 FPS.
+ * Pergeseran (PE-Lab) — Tab 1: 3D Arena (Split-Screen Three.js — Dual Theme: Light Studio & Discord Dark)
+ * 1 Scene + 2 Camera dengan renderer.setScissor() yang mendukung perpindahan tema live tanpa reload.
  */
 
 import * as THREE from 'three';
@@ -14,32 +14,31 @@ import {
   normalizeAngle360,
 } from './math.js';
 import { store } from './state.js';
+import { getReadableAccent, themeManager } from './theme.js';
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
 }
 
 /**
- * Buat tekstur lantai grid kotak-kotak kontras tinggi bergaya Aim Trainer (tanpa file gambar berat).
+ * Tekstur lantai grid (Light Studio #F5F5F6/#ECECEF atau Discord Dark #222327/#292B30).
  */
-function createFloorTexture() {
+function createFloorTexture(isDark) {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
-  // Checkerboard slate gelap kontras
   const half = size / 2;
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = isDark ? '#202125' : '#f5f5f6';
   ctx.fillRect(0, 0, size, size);
 
-  ctx.fillStyle = '#162138';
+  ctx.fillStyle = isDark ? '#27292e' : '#ececef';
   ctx.fillRect(0, 0, half, half);
   ctx.fillRect(half, half, half, half);
 
-  // Sub-grid halus
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.strokeStyle = isDark ? '#35373d' : '#d4d4d8';
   ctx.lineWidth = 2;
   const step = size / 4;
   for (let i = 0; i <= size; i += step) {
@@ -54,13 +53,11 @@ function createFloorTexture() {
     ctx.stroke();
   }
 
-  // Garis grid utama lebih tegas
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+  ctx.strokeStyle = isDark ? '#43464e' : '#c4c4cc';
   ctx.lineWidth = 4;
   ctx.strokeRect(0, 0, size, size);
 
-  // Titik crosshair kecil di persimpangan
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.5)';
+  ctx.fillStyle = isDark ? 'rgba(242, 243, 245, 0.22)' : 'rgba(24, 24, 27, 0.25)';
   ctx.fillRect(half - 4, half - 4, 8, 8);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -72,31 +69,29 @@ function createFloorTexture() {
 }
 
 /**
- * Buat tekstur dinding grid Aim Trainer dengan garis horizon setinggi mata.
+ * Tekstur dinding grid (Light Studio atau Discord Dark).
  */
-function createWallTexture() {
+function createWallTexture(isDark) {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#101829';
+  ctx.fillStyle = isDark ? '#222327' : '#f4f4f5';
   ctx.fillRect(0, 0, size, size);
 
-  // Kotak-kotak dinding kontras
   const cell = size / 4;
   for (let y = 0; y < 4; y++) {
     for (let x = 0; x < 4; x++) {
       if ((x + y) % 2 === 0) {
-        ctx.fillStyle = '#18243c';
+        ctx.fillStyle = isDark ? '#292b30' : '#ededf0';
         ctx.fillRect(x * cell, y * cell, cell, cell);
       }
     }
   }
 
-  // Garis grid dinding
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+  ctx.strokeStyle = isDark ? '#36383f' : '#d4d4d8';
   ctx.lineWidth = 2;
   for (let i = 0; i <= size; i += cell) {
     ctx.beginPath();
@@ -110,9 +105,8 @@ function createWallTexture() {
     ctx.stroke();
   }
 
-  // Garis aksen tebal bagian bawah
-  ctx.strokeStyle = 'rgba(6, 182, 212, 0.35)';
-  ctx.lineWidth = 6;
+  ctx.strokeStyle = isDark ? '#44474f' : '#c8c8cf';
+  ctx.lineWidth = 5;
   ctx.strokeRect(0, 0, size, size);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -124,41 +118,39 @@ function createWallTexture() {
 }
 
 /**
- * Buat papan penanda sudut (0° DEPAN, 90° KANAN, 180° BELAKANG, 270° KIRI, dll).
+ * Gambar tekstur papan penanda sudut (mendukung Light & Discord Dark).
  */
-function createSignMesh(title, subtitle, accentHex) {
+function createSignTexture(title, subtitle, accentHex, isDark) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 180;
   const ctx = canvas.getContext('2d');
 
-  // Panel gelap
-  ctx.fillStyle = 'rgba(11, 15, 25, 0.92)';
+  ctx.fillStyle = isDark ? 'rgba(30, 31, 34, 0.96)' : 'rgba(255, 255, 255, 0.96)';
   ctx.fillRect(6, 6, canvas.width - 12, canvas.height - 12);
 
-  // Border warna aksen
-  ctx.strokeStyle = accentHex;
-  ctx.lineWidth = 8;
+  ctx.strokeStyle = isDark ? '#3e4149' : '#d4d4d8';
+  ctx.lineWidth = 5;
   ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
 
-  // Teks derajat
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(6, 6, canvas.width - 12, 14);
+
+  ctx.fillStyle = isDark ? '#f2f3f5' : '#18181b';
   ctx.font = '800 72px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(title, canvas.width / 2, subtitle ? 68 : 92);
+  ctx.fillText(title, canvas.width / 2, subtitle ? 76 : 98);
 
   if (subtitle) {
-    ctx.fillStyle = accentHex;
-    ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(subtitle, canvas.width / 2, 132);
+    ctx.fillStyle = getReadableAccent(accentHex, isDark);
+    ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(subtitle, canvas.width / 2, 138);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
-  const geo = new THREE.PlaneGeometry(subtitle ? 3.8 : 2.5, subtitle ? 1.35 : 0.95);
-  return new THREE.Mesh(geo, mat);
+  return tex;
 }
 
 export class Arena3DController {
@@ -171,7 +163,6 @@ export class Arena3DController {
       paneA: document.getElementById('arena-pane-a'),
       paneB: document.getElementById('arena-pane-b'),
 
-      // HUD A
       hudAccentA: document.getElementById('hud-accent-a'),
       hudNameA: document.getElementById('hud-name-a'),
       hudGameA: document.getElementById('hud-game-a'),
@@ -180,7 +171,6 @@ export class Arena3DController {
       hudExtraA: document.getElementById('hud-extra-a'),
       crosshairA: document.getElementById('crosshair-a'),
 
-      // HUD B
       hudAccentB: document.getElementById('hud-accent-b'),
       hudNameB: document.getElementById('hud-name-b'),
       hudGameB: document.getElementById('hud-game-b'),
@@ -189,19 +179,16 @@ export class Arena3DController {
       hudExtraB: document.getElementById('hud-extra-b'),
       crosshairB: document.getElementById('crosshair-b'),
 
-      // Selectors & Split
       selectA: document.getElementById('arena-select-a'),
       selectB: document.getElementById('arena-select-b'),
       splitVertBtn: document.getElementById('arena-split-vertical'),
       splitHorizBtn: document.getElementById('arena-split-horizontal'),
 
-      // Sub-mode switcher
       modeSimBtn: document.getElementById('arena-mode-sim'),
       modeLiveBtn: document.getElementById('arena-mode-live'),
       simControls: document.getElementById('arena-sim-controls'),
       liveControls: document.getElementById('arena-live-controls'),
 
-      // Simulation mode controls
       slider: document.getElementById('arena-cm-slider'),
       sliderReadout: document.getElementById('arena-cm-readout'),
       dirRightBtn: document.getElementById('arena-dir-right'),
@@ -214,7 +201,6 @@ export class Arena3DController {
       btnCheck180: document.getElementById('arena-preset-180'),
       btnReset: document.getElementById('arena-preset-reset'),
 
-      // Live Pointer Lock controls & overlays
       liveOverlay: document.getElementById('arena-live-overlay'),
       liveActiveBanner: document.getElementById('arena-live-active-banner'),
       liveEnterBtn: document.getElementById('arena-live-enter-btn'),
@@ -222,19 +208,16 @@ export class Arena3DController {
       liveDpiInput: document.getElementById('arena-physical-dpi'),
       liveDpiPresets: document.querySelectorAll('[data-physical-dpi]'),
 
-      // Summary strip
       compareSummary: document.getElementById('arena-compare-summary'),
     };
 
-    this.mode = 'sim'; // 'sim' | 'live'
-    this.direction = 1; // 1 = kanan (+), -1 = kiri (-)
-    this.refSlot = 'b'; // Patokan preset Flick 90° & 180° Check ('a' atau 'b')
+    this.mode = 'sim';
+    this.direction = 1;
+    this.refSlot = 'b';
 
-    // Simulation state
     this.simCm = 0;
-    this.anim = null; // { fromCm, toCm, startTime, duration }
+    this.anim = null;
 
-    // Live Pointer Lock state
     this.isLocked = false;
     this.ignoreNextMouseMove = false;
     this.liveYawA = 0;
@@ -242,23 +225,23 @@ export class Arena3DController {
     this.liveYawB = 0;
     this.livePitchB = 0;
 
-    // Active state
     this.isActiveTab = true;
     this.rafId = null;
     this.clockStart = performance.now();
 
-    // Three.js objects
     this.webglReady = false;
     this.renderer = null;
     this.scene = null;
     this.camA = null;
     this.camB = null;
-    this.targets = []; // { mesh, baseY, phase, radius }
+    this.targets = [];
+    this.signEntries = [];
     this._tmpDir = new THREE.Vector3();
     this._tmpToTarget = new THREE.Vector3();
 
     this._initThree();
     this._bindEvents();
+    themeManager.subscribe((_theme, isDark) => this.applyTheme(isDark));
     this.syncWithStore(store.state, store.getComputedProfiles(), 'init');
     this.startLoop();
   }
@@ -272,13 +255,9 @@ export class Arena3DController {
       });
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-      this.renderer.setClearColor(0x0b0f19, 1);
 
       this.scene = new THREE.Scene();
-      this.scene.background = new THREE.Color(0x0b0f19);
-      this.scene.fog = new THREE.Fog(0x0b0f19, 18, 42);
 
-      // 2 Kamera (1 Scene, Split-Screen via setScissor)
       this.camA = new THREE.PerspectiveCamera(75, 1, 0.1, 100);
       this.camB = new THREE.PerspectiveCamera(75, 1, 0.1, 100);
       this.camA.position.set(0, 1.7, 0);
@@ -287,6 +266,7 @@ export class Arena3DController {
       this.camB.rotation.order = 'YXZ';
 
       this._buildArenaEnvironment();
+      this.applyTheme(themeManager.isDark());
       this._handleResize();
 
       if (typeof ResizeObserver !== 'undefined') {
@@ -307,105 +287,104 @@ export class Arena3DController {
   }
 
   _buildArenaEnvironment() {
-    // Pencahayaan bersih & ringan
-    const ambient = new THREE.AmbientLight(0xdbeafe, 0.75);
-    this.scene.add(ambient);
+    this.ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+    this.scene.add(this.ambientLight);
 
-    const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.6);
-    hemi.position.set(0, 12, 0);
-    this.scene.add(hemi);
+    this.hemiLight = new THREE.HemisphereLight(0xffffff, 0xd4d4d8, 0.7);
+    this.hemiLight.position.set(0, 14, 0);
+    this.scene.add(this.hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-    dirLight.position.set(6, 14, 8);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.88);
+    dirLight.position.set(8, 16, 10);
     this.scene.add(dirLight);
 
-    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
-    fillLight.position.set(-8, 6, -10);
+    const fillLight = new THREE.DirectionalLight(0xfef3c7, 0.22);
+    fillLight.position.set(-10, 8, -8);
     this.scene.add(fillLight);
 
     const roomSize = 32;
     const wallHeight = 10;
     const half = roomSize / 2;
 
-    const floorTex = createFloorTexture();
-    const wallTex = createWallTexture();
-
     const maxAniso = Math.min(this.renderer.capabilities.getMaxAnisotropy(), 8);
-    floorTex.anisotropy = maxAniso;
-    wallTex.anisotropy = maxAniso;
 
-    // Lantai
-    const floorMat = new THREE.MeshStandardMaterial({
-      map: floorTex,
-      roughness: 0.88,
-      metalness: 0.08,
+    // Pre-cache tekstur Light & Discord Dark agar perpindahan tema 0ms lag!
+    this.textures = {
+      floorLight: createFloorTexture(false),
+      floorDark: createFloorTexture(true),
+      wallLight: createWallTexture(false),
+      wallDark: createWallTexture(true),
+    };
+    Object.values(this.textures).forEach((t) => {
+      t.anisotropy = maxAniso;
     });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, roomSize), floorMat);
+
+    this.floorMat = new THREE.MeshStandardMaterial({
+      map: this.textures.floorLight,
+      roughness: 0.9,
+      metalness: 0.04,
+    });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, roomSize), this.floorMat);
     floor.rotation.x = -Math.PI / 2;
     this.scene.add(floor);
 
-    // Plafon gelap minimalis
-    const ceilMat = new THREE.MeshStandardMaterial({
-      color: 0x0a101e,
+    this.ceilMat = new THREE.MeshStandardMaterial({
+      color: 0xfafafa,
       roughness: 0.95,
     });
-    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, roomSize), ceilMat);
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, roomSize), this.ceilMat);
     ceiling.rotation.x = Math.PI / 2;
     ceiling.position.y = wallHeight;
     this.scene.add(ceiling);
 
-    // 4 Dinding Grid
-    const wallMat = new THREE.MeshStandardMaterial({
-      map: wallTex,
-      roughness: 0.85,
-      metalness: 0.05,
+    this.wallMat = new THREE.MeshStandardMaterial({
+      map: this.textures.wallLight,
+      roughness: 0.88,
+      metalness: 0.04,
     });
 
     const wallGeo = new THREE.PlaneGeometry(roomSize, wallHeight);
     const walls = [
-      { pos: [0, wallHeight / 2, -half], rotY: 0 }, // Depan (0°)
-      { pos: [half, wallHeight / 2, 0], rotY: -Math.PI / 2 }, // Kanan (90°)
-      { pos: [0, wallHeight / 2, half], rotY: Math.PI }, // Belakang (180°)
-      { pos: [-half, wallHeight / 2, 0], rotY: Math.PI / 2 }, // Kiri (270°)
+      { pos: [0, wallHeight / 2, -half], rotY: 0 },
+      { pos: [half, wallHeight / 2, 0], rotY: -Math.PI / 2 },
+      { pos: [0, wallHeight / 2, half], rotY: Math.PI },
+      { pos: [-half, wallHeight / 2, 0], rotY: Math.PI / 2 },
     ];
 
     for (const w of walls) {
-      const mesh = new THREE.Mesh(wallGeo, wallMat);
+      const mesh = new THREE.Mesh(wallGeo, this.wallMat);
       mesh.position.set(...w.pos);
       mesh.rotation.y = w.rotY;
       this.scene.add(mesh);
     }
 
-    // Garis horizon tipis setinggi mata (y = 1.7m) melingkari dinding sebagai acuan visual
     const horizonGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(roomSize - 0.1, 0.02, roomSize - 0.1));
-    const horizonMat = new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
+    this.horizonMat = new THREE.LineBasicMaterial({
+      color: 0x71717a,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.45,
     });
-    const horizonLine = new THREE.LineSegments(horizonGeo, horizonMat);
+    const horizonLine = new THREE.LineSegments(horizonGeo, this.horizonMat);
     horizonLine.position.y = 1.7;
     this.scene.add(horizonLine);
 
-    // Cincin lantai radius target (11.5 m) & garis arah kompas di lantai
     const ringGeo = new THREE.RingGeometry(11.42, 11.58, 72);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4,
+    this.ringMat = new THREE.MeshBasicMaterial({
+      color: 0xa1a1aa,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.5,
     });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
+    const ring = new THREE.Mesh(ringGeo, this.ringMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.02;
     this.scene.add(ring);
 
-    // Garis arah lantai menuju 0°, 90°, 180°, 270°
     const spokeAngles = [
-      { deg: 0, color: 0x06b6d4 },
-      { deg: 90, color: 0xf59e0b },
-      { deg: 180, color: 0xf43f5e },
-      { deg: 270, color: 0x10b981 },
+      { deg: 0, color: 0xea580c },
+      { deg: 90, color: 0xd97706 },
+      { deg: 180, color: 0xe11d48 },
+      { deg: 270, color: 0x059669 },
     ];
     for (const s of spokeAngles) {
       const rad = THREE.MathUtils.degToRad(s.deg);
@@ -414,75 +393,73 @@ export class Arena3DController {
         new THREE.Vector3(Math.sin(rad) * 15.2, 0.025, -Math.cos(rad) * 15.2),
       ];
       const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
-      const lineMat = new THREE.LineBasicMaterial({ color: s.color, transparent: true, opacity: 0.5 });
+      const lineMat = new THREE.LineBasicMaterial({ color: s.color, transparent: true, opacity: 0.55 });
       this.scene.add(new THREE.Line(lineGeo, lineMat));
     }
 
-    // Papan penanda sudut di sekeliling ruangan
     const signConfigs = [
-      { deg: 0, title: '0°', sub: 'DEPAN', color: '#06b6d4', dist: 15.65 },
-      { deg: 45, title: '45°', sub: '', color: '#64748b', dist: 14.8 },
-      { deg: 90, title: '90°', sub: 'KANAN (FLICK)', color: '#f59e0b', dist: 15.65 },
-      { deg: 135, title: '135°', sub: '', color: '#64748b', dist: 14.8 },
-      { deg: 180, title: '180°', sub: 'BELAKANG', color: '#f43f5e', dist: 15.65 },
-      { deg: 225, title: '225°', sub: '', color: '#64748b', dist: 14.8 },
-      { deg: 270, title: '270°', sub: 'KIRI (-90°)', color: '#10b981', dist: 15.65 },
-      { deg: 315, title: '315°', sub: '', color: '#64748b', dist: 14.8 },
+      { deg: 0, title: '0°', sub: 'DEPAN', color: '#ea580c', dist: 15.65 },
+      { deg: 45, title: '45°', sub: '', color: '#71717a', dist: 14.8 },
+      { deg: 90, title: '90°', sub: 'KANAN (FLICK)', color: '#d97706', dist: 15.65 },
+      { deg: 135, title: '135°', sub: '', color: '#71717a', dist: 14.8 },
+      { deg: 180, title: '180°', sub: 'BELAKANG', color: '#e11d48', dist: 15.65 },
+      { deg: 225, title: '225°', sub: '', color: '#71717a', dist: 14.8 },
+      { deg: 270, title: '270°', sub: 'KIRI (-90°)', color: '#059669', dist: 15.65 },
+      { deg: 315, title: '315°', sub: '', color: '#71717a', dist: 14.8 },
     ];
 
     for (const sc of signConfigs) {
       const rad = THREE.MathUtils.degToRad(sc.deg);
-      const sign = createSignMesh(sc.title, sc.sub, sc.color);
+      const texLight = createSignTexture(sc.title, sc.sub, sc.color, false);
+      const texDark = createSignTexture(sc.title, sc.sub, sc.color, true);
+      const mat = new THREE.MeshBasicMaterial({ map: texLight, transparent: true });
+      const geo = new THREE.PlaneGeometry(sc.sub ? 3.8 : 2.5, sc.sub ? 1.35 : 0.95);
+      const sign = new THREE.Mesh(geo, mat);
       sign.position.set(Math.sin(rad) * sc.dist, 4.35, -Math.cos(rad) * sc.dist);
       sign.lookAt(0, 4.35, 0);
       this.scene.add(sign);
+      this.signEntries.push({ mat, texLight, texDark });
     }
 
-    // Bola target merah & biru (depan 0°, samping 90°/-90°, belakang 180°, & diagonal)
     const redMat = new THREE.MeshStandardMaterial({
-      color: 0xef4444,
-      emissive: 0x991b1b,
-      emissiveIntensity: 0.45,
-      roughness: 0.28,
-      metalness: 0.15,
+      color: 0xe11d48,
+      emissive: 0x881337,
+      emissiveIntensity: 0.25,
+      roughness: 0.25,
+      metalness: 0.08,
     });
     const blueMat = new THREE.MeshStandardMaterial({
-      color: 0x3b82f6,
-      emissive: 0x1d4ed8,
-      emissiveIntensity: 0.45,
-      roughness: 0.28,
-      metalness: 0.15,
+      color: 0x2563eb,
+      emissive: 0x1e3a8a,
+      emissiveIntensity: 0.25,
+      roughness: 0.25,
+      metalness: 0.08,
     });
-    const stemMat = new THREE.MeshBasicMaterial({
-      color: 0x475569,
+    this.stemMat = new THREE.MeshBasicMaterial({
+      color: 0xa1a1aa,
       transparent: true,
-      opacity: 0.4,
+      opacity: 0.6,
     });
 
     const targetSpecs = [
-      // Depan (0°) — bola bullseye tepat di 0° eye-level
       { deg: 0, y: 1.7, r: 0.46, color: 'red', bob: false },
       { deg: -11, y: 2.25, r: 0.36, color: 'blue', bob: true },
       { deg: 11, y: 1.35, r: 0.36, color: 'blue', bob: true },
       { deg: -23, y: 1.75, r: 0.34, color: 'red', bob: true },
       { deg: 23, y: 2.15, r: 0.34, color: 'red', bob: true },
 
-      // Samping Kanan (90°) — bullseye tepat di 90° untuk "Flick 90°"
       { deg: 90, y: 1.7, r: 0.48, color: 'red', bob: false },
       { deg: 77, y: 2.2, r: 0.36, color: 'blue', bob: true },
       { deg: 103, y: 1.4, r: 0.36, color: 'blue', bob: true },
 
-      // Samping Kiri (-90° / 270°) — bullseye tepat di 270°
       { deg: 270, y: 1.7, r: 0.48, color: 'blue', bob: false },
       { deg: 257, y: 2.2, r: 0.36, color: 'red', bob: true },
       { deg: 283, y: 1.4, r: 0.36, color: 'red', bob: true },
 
-      // Belakang (180°) — bullseye tepat di 180° untuk "180° Check"
       { deg: 180, y: 1.7, r: 0.5, color: 'red', bob: false },
       { deg: 167, y: 2.15, r: 0.36, color: 'blue', bob: true },
       { deg: 193, y: 1.45, r: 0.36, color: 'blue', bob: true },
 
-      // Diagonal (45°, 135°, 225°, 315°) agar terasa penuh saat muter 360°
       { deg: 45, y: 1.85, r: 0.38, color: 'blue', bob: true },
       { deg: 135, y: 1.75, r: 0.38, color: 'red', bob: true },
       { deg: 225, y: 1.85, r: 0.38, color: 'blue', bob: true },
@@ -500,17 +477,15 @@ export class Arena3DController {
       mesh.position.set(x, spec.y, z);
       this.scene.add(mesh);
 
-      // Tiang tipis ke lantai agar persepsi kedalaman kuat
       const stemGeo = new THREE.CylinderGeometry(0.025, 0.025, spec.y - spec.r, 8);
-      const stem = new THREE.Mesh(stemGeo, stemMat);
+      const stem = new THREE.Mesh(stemGeo, this.stemMat);
       stem.position.set(x, (spec.y - spec.r) / 2, z);
       this.scene.add(stem);
 
-      // Cincin kecil di dasar tiang
       const baseRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.22, 0.3, 20),
+        new THREE.RingGeometry(0.24, 0.32, 20),
         new THREE.MeshBasicMaterial({
-          color: spec.color === 'red' ? 0xef4444 : 0x3b82f6,
+          color: spec.color === 'red' ? 0xe11d48 : 0x2563eb,
           side: THREE.DoubleSide,
           transparent: true,
           opacity: 0.45,
@@ -530,8 +505,55 @@ export class Arena3DController {
     });
   }
 
+  /**
+   * Ubah seluruh nuansa scene 3D secara live antara Clean Light Studio & Discord Dark Studio.
+   */
+  applyTheme(isDark) {
+    if (this.webglReady && this.scene && this.renderer) {
+      const bgHex = isDark ? 0x1a1a1e : 0xf2f3f5;
+      this.renderer.setClearColor(bgHex, 1);
+      this.scene.background = new THREE.Color(bgHex);
+      this.scene.fog = new THREE.Fog(bgHex, isDark ? 20 : 22, isDark ? 44 : 48);
+
+      if (this.floorMat) {
+        this.floorMat.map = isDark ? this.textures.floorDark : this.textures.floorLight;
+        this.floorMat.needsUpdate = true;
+      }
+      if (this.wallMat) {
+        this.wallMat.map = isDark ? this.textures.wallDark : this.textures.wallLight;
+        this.wallMat.needsUpdate = true;
+      }
+      if (this.ceilMat) {
+        this.ceilMat.color.setHex(isDark ? 0x18191c : 0xfafafa);
+      }
+      if (this.horizonMat) {
+        this.horizonMat.color.setHex(isDark ? 0x6d7079 : 0x71717a);
+        this.horizonMat.opacity = isDark ? 0.5 : 0.45;
+      }
+      if (this.ringMat) {
+        this.ringMat.color.setHex(isDark ? 0x5c5f68 : 0xa1a1aa);
+      }
+      if (this.stemMat) {
+        this.stemMat.color.setHex(isDark ? 0x5c5f68 : 0xa1a1aa);
+      }
+      if (this.ambientLight) {
+        this.ambientLight.intensity = isDark ? 0.82 : 1.05;
+      }
+      if (this.hemiLight) {
+        this.hemiLight.groundColor.setHex(isDark ? 0x1a1a1e : 0xd4d4d8);
+        this.hemiLight.intensity = isDark ? 0.55 : 0.7;
+      }
+
+      for (const entry of this.signEntries) {
+        entry.mat.map = isDark ? entry.texDark : entry.texLight;
+        entry.mat.needsUpdate = true;
+      }
+    }
+
+    this._updateHudStatic();
+  }
+
   _bindEvents() {
-    // Profile selectors
     this.el.selectA?.addEventListener('change', (e) => {
       store.setArenaSelection('left', e.target.value);
     });
@@ -539,22 +561,18 @@ export class Arena3DController {
       store.setArenaSelection('right', e.target.value);
     });
 
-    // Split layout toggles
     this.el.splitVertBtn?.addEventListener('click', () => store.setArenaSplit('vertical'));
     this.el.splitHorizBtn?.addEventListener('click', () => store.setArenaSplit('horizontal'));
 
-    // Sub-mode switcher
     this.el.modeSimBtn?.addEventListener('click', () => this.setSubMode('sim'));
     this.el.modeLiveBtn?.addEventListener('click', () => this.setSubMode('live'));
 
-    // Simulation slider
     this.el.slider?.addEventListener('input', (e) => {
       this.anim = null;
       this.simCm = parseFloat(e.target.value) || 0;
       this._updateSimReadout();
     });
 
-    // Direction toggles
     this.el.dirRightBtn?.addEventListener('click', () => {
       this.direction = 1;
       this._updateControlButtons();
@@ -564,7 +582,6 @@ export class Arena3DController {
       this._updateControlButtons();
     });
 
-    // Reference player for 90° & 180° presets
     this.el.refABtn?.addEventListener('click', () => {
       this.refSlot = 'a';
       this._updateRefUI();
@@ -574,7 +591,6 @@ export class Arena3DController {
       this._updateRefUI();
     });
 
-    // Instant preset buttons
     this.el.btn10cm?.addEventListener('click', () => {
       this._animateSimTo(10, 680);
     });
@@ -592,16 +608,13 @@ export class Arena3DController {
       this._animateSimTo(0, 420);
     });
 
-    // Live Pointer Lock triggers
     const requestLock = () => {
       if (this.mode !== 'live' || !this.webglReady) return;
       if (document.pointerLockElement === this.el.canvas) return;
       try {
         const res = this.el.canvas.requestPointerLock?.();
         if (res && typeof res.catch === 'function') {
-          res.catch(() => {
-            // Browser menolak jika belum ada gesture valid — aman diabaikan
-          });
+          res.catch(() => {});
         }
       } catch {
         // Fallback aman
@@ -621,7 +634,6 @@ export class Arena3DController {
       this.resetLiveCameras();
     });
 
-    // Physical mouse DPI for true-to-life Pointer Lock
     this.el.liveDpiInput?.addEventListener('change', (e) => {
       store.setPhysicalMouseDpi(e.target.value);
     });
@@ -632,7 +644,6 @@ export class Arena3DController {
       });
     });
 
-    // Pointer Lock lifecycle
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === this.el.canvas;
       this.isLocked = locked;
@@ -647,7 +658,6 @@ export class Arena3DController {
       this._updateLiveOverlay();
     });
 
-    // Mouse move during Pointer Lock
     document.addEventListener('mousemove', (e) => {
       if (!this.isLocked || this.mode !== 'live' || !this.isActiveTab) return;
       if (this.ignoreNextMouseMove) {
@@ -657,7 +667,6 @@ export class Arena3DController {
 
       const mx = e.movementX || 0;
       const my = e.movementY || 0;
-      // Abaikan lonjakan spike pointer lock anomali browser
       if (Math.abs(mx) > 400 || Math.abs(my) > 400) return;
 
       const { profileA, profileB } = this._getSelectedProfiles();
@@ -673,7 +682,6 @@ export class Arena3DController {
       this.livePitchB = clamp(this.livePitchB - calcDegreesForCm(dyCm, profileB.cm360), -82, 82);
     });
 
-    // Tombol R untuk reset posisi kamera saat Live Pointer Lock
     document.addEventListener('keydown', (e) => {
       if (this.mode === 'live' && this.isActiveTab && (e.key === 'r' || e.key === 'R')) {
         if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
@@ -697,7 +705,6 @@ export class Arena3DController {
 
   _animateSimTo(targetCm, durationMs = 700) {
     const fromCm = this.simCm;
-    // Jika target sama dengan posisi saat ini dan bukan 0, ulang dari 0 supaya gerakannya kelihatan jelas!
     const effectiveFrom = Math.abs(fromCm - targetCm) < 0.05 && targetCm > 0 ? 0 : fromCm;
     this.anim = {
       fromCm: effectiveFrom,
@@ -740,7 +747,6 @@ export class Arena3DController {
   }
 
   syncWithStore(state, computedProfiles) {
-    // Populate dropdown pilihan profil Viewport A & B
     const populateSelect = (selectEl, selectedId) => {
       if (!selectEl) return;
       selectEl.innerHTML = computedProfiles
@@ -754,19 +760,16 @@ export class Arena3DController {
     populateSelect(this.el.selectA, state.arenaLeftId);
     populateSelect(this.el.selectB, state.arenaRightId);
 
-    // Update physical DPI input
     if (this.el.liveDpiInput && document.activeElement !== this.el.liveDpiInput) {
       this.el.liveDpiInput.value = String(state.physicalMouseDpi);
     }
     this.el.liveDpiPresets?.forEach((btn) => {
       const dpi = Number(btn.getAttribute('data-physical-dpi'));
       const active = dpi === state.physicalMouseDpi;
-      btn.classList.toggle('bg-cyan-500/20', active);
-      btn.classList.toggle('border-cyan-400/60', active);
-      btn.classList.toggle('text-cyan-300', active);
-      btn.classList.toggle('bg-slate-900', !active);
-      btn.classList.toggle('border-slate-700', !active);
-      btn.classList.toggle('text-slate-400', !active);
+      const activeCls = ['bg-zinc-900', 'border-zinc-900', 'text-white', 'dark:bg-[#f2f3f5]', 'dark:border-[#f2f3f5]', 'dark:text-[#18181b]'];
+      const idleCls = ['bg-white', 'border-zinc-300', 'text-zinc-600', 'dark:bg-[#1a1a1e]', 'dark:border-[#35373c]', 'dark:text-[#b5bac1]'];
+      btn.classList.remove(...(active ? idleCls : activeCls));
+      btn.classList.add(...(active ? activeCls : idleCls));
     });
 
     this._updateSplitLayoutUI(state.arenaSplit);
@@ -780,22 +783,17 @@ export class Arena3DController {
 
   _updateSplitLayoutUI(splitMode) {
     const isVert = splitMode === 'vertical';
+    const setSeg = (btn, active) => {
+      if (!btn) return;
+      const activeCls = ['bg-white', 'text-zinc-900', 'shadow-xs', 'border-zinc-200', 'dark:bg-[#35373c]', 'dark:text-[#f2f3f5]', 'dark:border-[#464950]'];
+      const idleCls = ['text-zinc-500', 'border-transparent', 'dark:text-[#949ba4]'];
+      btn.classList.remove(...(active ? idleCls : activeCls));
+      btn.classList.add(...(active ? activeCls : idleCls));
+    };
 
-    if (this.el.splitVertBtn && this.el.splitHorizBtn) {
-      this.el.splitVertBtn.classList.toggle('bg-cyan-500/20', isVert);
-      this.el.splitVertBtn.classList.toggle('text-cyan-300', isVert);
-      this.el.splitVertBtn.classList.toggle('border-cyan-500/40', isVert);
-      this.el.splitVertBtn.classList.toggle('text-slate-400', !isVert);
-      this.el.splitVertBtn.classList.toggle('border-transparent', !isVert);
+    setSeg(this.el.splitVertBtn, isVert);
+    setSeg(this.el.splitHorizBtn, !isVert);
 
-      this.el.splitHorizBtn.classList.toggle('bg-cyan-500/20', !isVert);
-      this.el.splitHorizBtn.classList.toggle('text-cyan-300', !isVert);
-      this.el.splitHorizBtn.classList.toggle('border-cyan-500/40', !isVert);
-      this.el.splitHorizBtn.classList.toggle('text-slate-400', isVert);
-      this.el.splitHorizBtn.classList.toggle('border-transparent', isVert);
-    }
-
-    // Tinggi kanvas lebih lega terutama saat mode Atas / Bawah agar HUD tidak mendekati crosshair
     if (this.el.viewportWrapper) {
       this.el.viewportWrapper.classList.toggle('h-[560px]', !isVert);
       this.el.viewportWrapper.classList.toggle('sm:h-[620px]', !isVert);
@@ -804,18 +802,17 @@ export class Arena3DController {
       this.el.viewportWrapper.classList.toggle('xl:h-[560px]', isVert);
     }
 
-    // Posisi HUD Pane A & B mengikuti split vertical vs horizontal
     if (this.el.paneA && this.el.paneB && this.el.divider) {
       if (isVert) {
         this.el.paneA.className = 'absolute top-0 left-0 w-1/2 h-full pointer-events-none';
         this.el.paneB.className = 'absolute top-0 right-0 w-1/2 h-full pointer-events-none';
         this.el.divider.className =
-          'absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-slate-700/90 pointer-events-none z-20 shadow-[0_0_12px_rgba(15,23,42,0.9)]';
+          'absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-zinc-300 dark:bg-[#3a3c42] pointer-events-none z-20';
       } else {
         this.el.paneA.className = 'absolute top-0 left-0 w-full h-1/2 pointer-events-none';
         this.el.paneB.className = 'absolute bottom-0 left-0 w-full h-1/2 pointer-events-none';
         this.el.divider.className =
-          'absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-slate-700/90 pointer-events-none z-20 shadow-[0_0_12px_rgba(15,23,42,0.9)]';
+          'absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-zinc-300 dark:bg-[#3a3c42] pointer-events-none z-20';
       }
     }
   }
@@ -824,15 +821,15 @@ export class Arena3DController {
     const isSim = this.mode === 'sim';
 
     if (this.el.modeSimBtn && this.el.modeLiveBtn) {
-      this.el.modeSimBtn.classList.toggle('bg-cyan-500', isSim);
-      this.el.modeSimBtn.classList.toggle('text-slate-950', isSim);
-      this.el.modeSimBtn.classList.toggle('font-semibold', isSim);
-      this.el.modeSimBtn.classList.toggle('text-slate-300', !isSim);
+      const simActive = ['bg-zinc-900', 'text-white', 'font-semibold', 'dark:bg-[#f2f3f5]', 'dark:text-[#18181b]'];
+      const simIdle = ['text-zinc-600', 'dark:text-[#b5bac1]'];
+      this.el.modeSimBtn.classList.remove(...(isSim ? simIdle : simActive));
+      this.el.modeSimBtn.classList.add(...(isSim ? simActive : simIdle));
 
-      this.el.modeLiveBtn.classList.toggle('bg-rose-500', !isSim);
-      this.el.modeLiveBtn.classList.toggle('text-white', !isSim);
-      this.el.modeLiveBtn.classList.toggle('font-semibold', !isSim);
-      this.el.modeLiveBtn.classList.toggle('text-slate-300', isSim);
+      const liveActive = ['bg-orange-600', 'text-white', 'font-semibold'];
+      const liveIdle = ['text-zinc-600', 'dark:text-[#b5bac1]'];
+      this.el.modeLiveBtn.classList.remove(...(!isSim ? liveIdle : liveActive));
+      this.el.modeLiveBtn.classList.add(...(!isSim ? liveActive : liveIdle));
     }
 
     this.el.simControls?.classList.toggle('hidden', !isSim);
@@ -852,32 +849,34 @@ export class Arena3DController {
 
   _updateControlButtons() {
     const isRight = this.direction === 1;
-    if (this.el.dirRightBtn && this.el.dirLeftBtn) {
-      this.el.dirRightBtn.classList.toggle('bg-slate-700', isRight);
-      this.el.dirRightBtn.classList.toggle('text-white', isRight);
-      this.el.dirRightBtn.classList.toggle('text-slate-400', !isRight);
-
-      this.el.dirLeftBtn.classList.toggle('bg-slate-700', !isRight);
-      this.el.dirLeftBtn.classList.toggle('text-white', !isRight);
-      this.el.dirLeftBtn.classList.toggle('text-slate-400', isRight);
-    }
+    const setPill = (btn, active) => {
+      if (!btn) return;
+      const activeCls = ['bg-zinc-900', 'text-white', 'dark:bg-[#35373c]', 'dark:text-[#f2f3f5]'];
+      const idleCls = ['text-zinc-600', 'dark:text-[#949ba4]'];
+      btn.classList.remove(...(active ? idleCls : activeCls));
+      btn.classList.add(...(active ? activeCls : idleCls));
+    };
+    setPill(this.el.dirRightBtn, isRight);
+    setPill(this.el.dirLeftBtn, !isRight);
   }
 
   _updateRefUI() {
     const { profileA, profileB } = this._getSelectedProfiles();
     const isA = this.refSlot === 'a';
 
+    const setPill = (btn, active) => {
+      if (!btn) return;
+      const activeCls = ['bg-zinc-900', 'text-white', 'dark:bg-[#35373c]', 'dark:text-[#f2f3f5]'];
+      const idleCls = ['text-zinc-600', 'dark:text-[#949ba4]'];
+      btn.classList.remove(...(active ? idleCls : activeCls));
+      btn.classList.add(...(active ? activeCls : idleCls));
+    };
+
     if (this.el.refABtn && this.el.refBBtn) {
       this.el.refABtn.textContent = profileA.name;
       this.el.refBBtn.textContent = profileB.name;
-
-      this.el.refABtn.classList.toggle('bg-slate-700', isA);
-      this.el.refABtn.classList.toggle('text-white', isA);
-      this.el.refABtn.classList.toggle('text-slate-400', !isA);
-
-      this.el.refBBtn.classList.toggle('bg-slate-700', !isA);
-      this.el.refBBtn.classList.toggle('text-white', !isA);
-      this.el.refBBtn.classList.toggle('text-slate-400', isA);
+      setPill(this.el.refABtn, isA);
+      setPill(this.el.refBBtn, !isA);
     }
 
     const ref = isA ? profileA : profileB;
@@ -888,27 +887,28 @@ export class Arena3DController {
 
   _updateHudStatic() {
     const { profileA, profileB } = this._getSelectedProfiles();
+    const isDark = themeManager.isDark();
 
     if (this.el.hudAccentA) this.el.hudAccentA.style.backgroundColor = profileA.color;
     if (this.el.hudNameA) this.el.hudNameA.textContent = profileA.name;
     if (this.el.hudGameA) this.el.hudGameA.textContent = profileA.gameInfo.shortName;
     if (this.el.hudCmA) this.el.hudCmA.textContent = `${formatCm(profileA.cm360)} cm/360°`;
-    if (this.el.hudDegA) this.el.hudDegA.style.color = profileA.color;
-    if (this.el.crosshairA) this.el.crosshairA.style.setProperty('--ch-color', profileA.color);
+    if (this.el.hudDegA) this.el.hudDegA.style.color = getReadableAccent(profileA.color, isDark);
+    if (this.el.crosshairA) this.el.crosshairA.style.setProperty('--ch-color', getReadableAccent(profileA.color, isDark));
 
     if (this.el.hudAccentB) this.el.hudAccentB.style.backgroundColor = profileB.color;
     if (this.el.hudNameB) this.el.hudNameB.textContent = profileB.name;
     if (this.el.hudGameB) this.el.hudGameB.textContent = profileB.gameInfo.shortName;
     if (this.el.hudCmB) this.el.hudCmB.textContent = `${formatCm(profileB.cm360)} cm/360°`;
-    if (this.el.hudDegB) this.el.hudDegB.style.color = profileB.color;
-    if (this.el.crosshairB) this.el.crosshairB.style.setProperty('--ch-color', profileB.color);
+    if (this.el.hudDegB) this.el.hudDegB.style.color = getReadableAccent(profileB.color, isDark);
+    if (this.el.crosshairB) this.el.crosshairB.style.setProperty('--ch-color', getReadableAccent(profileB.color, isDark));
   }
 
   _updateCompareSummary() {
     if (!this.el.compareSummary) return;
     const { profileA, profileB } = this._getSelectedProfiles();
     if (Math.abs(profileA.cm360 - profileB.cm360) < 0.05) {
-      this.el.compareSummary.innerHTML = `<span class="text-slate-300">Sensitivitas fisik <strong class="text-white">sama persis</strong> (${formatCm(profileA.cm360)} cm/360°)!</span>`;
+      this.el.compareSummary.innerHTML = `<span class="text-zinc-600 dark:text-[#b5bac1]">Sensitivitas fisik <strong class="text-zinc-900 dark:text-[#f2f3f5]">sama persis</strong> (${formatCm(profileA.cm360)} cm/360°)!</span>`;
       return;
     }
     const faster = profileA.cm360 < profileB.cm360 ? profileA : profileB;
@@ -916,12 +916,12 @@ export class Arena3DController {
     const ratio = slower.cm360 / faster.cm360;
     this.el.compareSummary.innerHTML = `
       <span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${faster.color}"></span>
-      <strong class="text-white">${this._escapeHtml(faster.name)}</strong>
-      <span class="text-slate-400">muter</span>
-      <strong class="text-cyan-300 font-mono">${ratio.toFixed(2)}× lebih cepat</strong>
-      <span class="text-slate-400">dari</span>
+      <strong class="text-zinc-900 dark:text-[#f2f3f5]">${this._escapeHtml(faster.name)}</strong>
+      <span class="text-zinc-500 dark:text-[#949ba4]">muter</span>
+      <strong class="text-orange-600 dark:text-orange-400 font-mono">${ratio.toFixed(2)}× lebih cepat</strong>
+      <span class="text-zinc-500 dark:text-[#949ba4]">dari</span>
       <span class="inline-block w-2 h-2 rounded-full mx-1" style="background:${slower.color}"></span>
-      <strong class="text-white">${this._escapeHtml(slower.name)}</strong>
+      <strong class="text-zinc-900 dark:text-[#f2f3f5]">${this._escapeHtml(slower.name)}</strong>
     `;
   }
 
@@ -972,7 +972,6 @@ export class Arena3DController {
   }
 
   _renderFrame(now) {
-    // 1. Update animasi preset simulasi bila aktif
     if (this.mode === 'sim' && this.anim) {
       const elapsed = now - this.anim.startTime;
       const t = clamp(elapsed / this.anim.duration, 0, 1);
@@ -986,7 +985,6 @@ export class Arena3DController {
       }
     }
 
-    // 2. Gerakan melayang halus pada bola target sekunder
     const sec = (now - this.clockStart) * 0.001;
     for (let i = 0; i < this.targets.length; i++) {
       const target = this.targets[i];
@@ -995,7 +993,6 @@ export class Arena3DController {
       }
     }
 
-    // 3. Hitung sudut rotasi kedua kamera
     const { profileA, profileB } = this._getSelectedProfiles();
     let yawDegA = 0;
     let pitchDegA = 0;
@@ -1013,7 +1010,6 @@ export class Arena3DController {
       pitchDegB = this.livePitchB;
     }
 
-    // Di Three.js, belok kanan (+deg FPS) = rotasi sumbu Y negatif
     this.camA.rotation.set(
       THREE.MathUtils.degToRad(pitchDegA),
       -THREE.MathUtils.degToRad(yawDegA),
@@ -1027,12 +1023,10 @@ export class Arena3DController {
       'YXZ',
     );
 
-    // 4. Update HUD sudut rotasi & indikator target lock crosshair
     this._updateDynamicHud(yawDegA, yawDegB);
     this.el.crosshairA?.classList.toggle('is-locked-target', this._isCameraAimingAtTarget(this.camA));
     this.el.crosshairB?.classList.toggle('is-locked-target', this._isCameraAimingAtTarget(this.camB));
 
-    // 5. Render Split-Screen dengan setScissor() & setViewport()
     const width = this.el.canvas.clientWidth;
     const height = this.el.canvas.clientHeight;
     if (width <= 0 || height <= 0) return;
@@ -1049,14 +1043,12 @@ export class Arena3DController {
       const halfW = Math.floor(width / 2);
       const rightW = width - halfW;
 
-      // Viewport A (Kiri)
       this.camA.aspect = halfW / height;
       this.camA.updateProjectionMatrix();
       this.renderer.setViewport(0, 0, halfW, height);
       this.renderer.setScissor(0, 0, halfW, height);
       this.renderer.render(this.scene, this.camA);
 
-      // Viewport B (Kanan)
       this.camB.aspect = rightW / height;
       this.camB.updateProjectionMatrix();
       this.renderer.setViewport(halfW, 0, rightW, height);
@@ -1066,14 +1058,12 @@ export class Arena3DController {
       const halfH = Math.floor(height / 2);
       const topH = height - halfH;
 
-      // Viewport A (Atas — koordinat y WebGL dimulai dari bawah!)
       this.camA.aspect = width / topH;
       this.camA.updateProjectionMatrix();
       this.renderer.setViewport(0, halfH, width, topH);
       this.renderer.setScissor(0, halfH, width, topH);
       this.renderer.render(this.scene, this.camA);
 
-      // Viewport B (Bawah)
       this.camB.aspect = width / halfH;
       this.camB.updateProjectionMatrix();
       this.renderer.setViewport(0, 0, width, halfH);

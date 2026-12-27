@@ -1,16 +1,17 @@
 /**
- * Pergeseran (PE-Lab) — Tab 3: Radar / Helikopter (Top-Down 2D)
- * Visualisasi ikon karakter bergaya radar CS2 + FOV cone 90° untuk semua profil aktif.
+ * Pergeseran (PE-Lab) — Tab 3: Radar / Helikopter (Top-Down 2D — Clean Light Mode)
+ * Dial radar instrumen presisi terang dengan kerucut FOV 90° untuk semua profil aktif.
  */
 
 import { calcDegreesForCm, calcTurns, clamp, formatCm, formatDeg, formatTurns, normalizeAngle360 } from './math.js';
 import { store } from './state.js';
+import { getReadableAccent, themeManager } from './theme.js';
 
 function hexToRgba(hex, alpha) {
   const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16) || 6;
-  const g = parseInt(clean.slice(2, 4), 16) || 182;
-  const b = parseInt(clean.slice(4, 6), 16) || 212;
+  const r = parseInt(clean.slice(0, 2), 16) || 5;
+  const g = parseInt(clean.slice(2, 4), 16) || 150;
+  const b = parseInt(clean.slice(4, 6), 16) || 105;
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
@@ -25,7 +26,7 @@ export class RadarViewController {
       quickBtns: document.querySelectorAll('[data-radar-cm]'),
     };
 
-    this.distanceCm = 15; // Default 15 cm agar langsung terlihat perbedaan dramatis
+    this.distanceCm = 15;
     this.maxCm = 30;
     this.isActiveTab = false;
     this.isPlaying = false;
@@ -33,9 +34,10 @@ export class RadarViewController {
     this.animStart = 0;
     this.animDurationMs = 2400;
 
-    this.cards = []; // { profile, canvas, degEl, turnsEl, headingEl, moodEl }
+    this.cards = [];
 
     this._bindEvents();
+    themeManager.subscribe(() => this.renderAll());
     this.rebuildCards();
   }
 
@@ -86,7 +88,6 @@ export class RadarViewController {
         return;
       }
       const rawT = clamp((now - this.animStart) / this.animDurationMs, 0, 1);
-      // Ramp lembut di awal & akhir, kecepatan konstan di tengah
       const eased = rawT < 0.1
         ? (rawT / 0.1) * (rawT / 0.1) * 0.05
         : rawT > 0.9
@@ -153,7 +154,6 @@ export class RadarViewController {
 
   syncWithStore(_state, _computed, reason) {
     if (reason === 'profiles-value') {
-      // Update data profil tanpa membangun ulang DOM jika struktur sama
       const profiles = store.getComputedProfiles();
       if (profiles.length === this.cards.length) {
         profiles.forEach((p, idx) => {
@@ -175,7 +175,6 @@ export class RadarViewController {
     if (!this.el.grid) return;
     const profiles = store.getComputedProfiles();
 
-    // Grid adaptif & lega (2 & 4 profil -> 2 kolom 2x2 yang luas; 3 profil -> 3 kolom di layar lebar)
     const gridCols =
       profiles.length === 3
         ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3'
@@ -186,13 +185,13 @@ export class RadarViewController {
     this.el.grid.innerHTML = profiles
       .map(
         (p) => `
-        <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 flex flex-col items-center gap-4 relative overflow-hidden">
+        <div class="rounded-2xl bg-white dark:bg-[#222327] border border-zinc-200 dark:border-[#32343a] shadow-xs hover:shadow-md transition-shadow p-5 flex flex-col items-center gap-4 relative overflow-hidden">
           <div class="w-full flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-3 h-3 rounded-full shrink-0" style="background:${p.color}" data-radar-dot="${p.id}"></span>
               <div class="min-w-0">
-                <div class="text-sm font-bold text-white truncate" data-radar-name="${p.id}">${this._escapeHtml(p.name)}</div>
-                <div class="text-xs font-mono text-slate-400" data-radar-meta="${p.id}">${p.gameInfo.shortName} • ${formatCm(p.cm360)} cm/360°</div>
+                <div class="text-sm font-bold text-zinc-900 dark:text-[#f2f3f5] truncate" data-radar-name="${p.id}">${this._escapeHtml(p.name)}</div>
+                <div class="text-xs font-mono text-zinc-500 dark:text-[#949ba4]" data-radar-meta="${p.id}">${p.gameInfo.shortName} • ${formatCm(p.cm360)} cm/360°</div>
               </div>
             </div>
           </div>
@@ -201,14 +200,14 @@ export class RadarViewController {
             <canvas class="w-full h-full block" data-radar-canvas="${p.id}"></canvas>
           </div>
 
-          <div class="w-full rounded-xl bg-[#0b0f19] border border-slate-800/80 px-3.5 py-3 flex flex-col gap-1.5">
+          <div class="w-full rounded-xl bg-zinc-50 dark:bg-[#1a1a1e] border border-zinc-200/90 dark:border-[#303238] px-3.5 py-3 flex flex-col gap-1.5">
             <div class="flex items-baseline justify-between gap-2">
-              <span class="font-mono text-xl font-bold text-white tabular-nums" data-radar-deg="${p.id}">0.0°</span>
-              <span class="font-mono text-xs font-semibold text-cyan-300 tabular-nums" data-radar-turns="${p.id}">0.00× putaran</span>
+              <span class="font-mono text-xl font-extrabold text-zinc-900 dark:text-[#f2f3f5] tabular-nums" data-radar-deg="${p.id}">0.0°</span>
+              <span class="font-mono text-xs font-bold tabular-nums" data-radar-turns="${p.id}">0.00× putaran</span>
             </div>
             <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-500 font-mono" data-radar-heading="${p.id}">Hadap: 0°</span>
-              <span class="font-medium text-slate-300" data-radar-mood="${p.id}">—</span>
+              <span class="text-zinc-500 dark:text-[#949ba4] font-mono" data-radar-heading="${p.id}">Hadap: 0°</span>
+              <span class="font-semibold text-zinc-700 dark:text-[#dbdee1]" data-radar-mood="${p.id}">—</span>
             </div>
           </div>
         </div>
@@ -241,15 +240,15 @@ export class RadarViewController {
     const { profile, canvas } = card;
     if (!canvas) return;
 
+    const isDark = themeManager.isDark();
     const totalDeg = calcDegreesForCm(this.distanceCm, profile.cm360);
     const turns = calcTurns(totalDeg);
     const heading = normalizeAngle360(totalDeg);
 
-    // Update label teks statistik
     if (card.degEl) card.degEl.textContent = `${formatDeg(totalDeg, 1)}°`;
     if (card.turnsEl) {
       card.turnsEl.textContent = `${formatTurns(turns)}× putaran`;
-      card.turnsEl.style.color = profile.color;
+      card.turnsEl.style.color = getReadableAccent(profile.color, isDark);
     }
     if (card.headingEl) card.headingEl.textContent = `Hadap: ${Math.round(heading)}°`;
     if (card.moodEl) {
@@ -268,7 +267,6 @@ export class RadarViewController {
       }
     }
 
-    // Ukuran canvas retina-crisp dengan margin 28px agar label kompas (0°, 90°, 180°, 270°) tidak kepotong
     const size = 264;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
@@ -288,43 +286,46 @@ export class RadarViewController {
     const radius = size / 2 - 28;
     const color = profile.color;
 
-    // 1. Latar lingkaran radar taktis ala CS2
+    // 1. Dial radar (Light Studio vs Discord Dark)
     const bgGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, radius);
-    bgGrad.addColorStop(0, '#131d31');
-    bgGrad.addColorStop(1, '#090e18');
+    bgGrad.addColorStop(0, isDark ? '#282a2f' : '#ffffff');
+    bgGrad.addColorStop(1, isDark ? '#1a1b1e' : '#f4f4f5');
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.fillStyle = bgGrad;
     ctx.fill();
 
-    // Ring konsentris
     [0.33, 0.66, 1].forEach((f, idx) => {
       ctx.beginPath();
       ctx.arc(cx, cy, radius * f, 0, Math.PI * 2);
-      ctx.strokeStyle = idx === 2 ? 'rgba(148, 163, 184, 0.3)' : 'rgba(148, 163, 184, 0.11)';
+      ctx.strokeStyle = isDark
+        ? idx === 2
+          ? '#43464e'
+          : '#313339'
+        : idx === 2
+          ? '#d4d4d8'
+          : '#e4e4e7';
       ctx.lineWidth = idx === 2 ? 1.5 : 1;
       ctx.stroke();
     });
 
-    // Garis silang kompas
     ctx.beginPath();
     ctx.moveTo(cx - radius, cy);
     ctx.lineTo(cx + radius, cy);
     ctx.moveTo(cx, cy - radius);
     ctx.lineTo(cx, cy + radius);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+    ctx.strokeStyle = isDark ? '#313339' : '#e4e4e7';
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Tick derajat 0°, 90°, 180°, 270° dengan jarak aman di dalam batas kanvas
     const labels = [
       { txt: '0°', x: cx, y: cy - radius - 9, align: 'center' },
       { txt: '90°', x: cx + radius + 7, y: cy + 3, align: 'left' },
       { txt: '180°', x: cx, y: cy + radius + 16, align: 'center' },
       { txt: '270°', x: cx - radius - 7, y: cy + 3, align: 'right' },
     ];
-    ctx.font = '600 10px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#64748b';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = isDark ? '#949ba4' : '#71717a';
     for (const lb of labels) {
       ctx.textAlign = lb.align;
       ctx.fillText(lb.txt, lb.x, lb.y);
@@ -332,19 +333,17 @@ export class RadarViewController {
     ctx.textAlign = 'center';
 
     // 2. Busur jejak rotasi di tepi luar radar
-    const startAngle = -Math.PI / 2; // 0° menghadap atas (Utara)
+    const startAngle = -Math.PI / 2;
     const currentRad = startAngle + (totalDeg * Math.PI) / 180;
 
     if (totalDeg > 0.5) {
-      // Kalau sudah >= 1 putaran, tampilkan cincin putaran penuh menyala
       if (turns >= 1) {
         ctx.beginPath();
         ctx.arc(cx, cy, radius - 3, 0, Math.PI * 2);
-        ctx.strokeStyle = hexToRgba(color, 0.28);
+        ctx.strokeStyle = hexToRgba(color, 0.22);
         ctx.lineWidth = 5;
         ctx.stroke();
       }
-      // Busur fraksi putaran aktif
       const remRad = ((totalDeg % 360) * Math.PI) / 180;
       ctx.beginPath();
       ctx.arc(cx, cy, radius - 3, startAngle, startAngle + (remRad === 0 && totalDeg > 0 ? Math.PI * 2 : remRad));
@@ -354,14 +353,14 @@ export class RadarViewController {
       ctx.stroke();
     }
 
-    // 3. Motion trail baling-baling kalau rotasi > 360° (efek helikopter!)
+    // 3. Motion trail baling-baling kalau rotasi >= 1 putaran
     if (turns >= 1) {
       const trailArc = Math.min(Math.PI * 1.4, (turns - 0.5) * 0.7);
       const steps = 12;
       for (let i = 0; i < steps; i++) {
         const a1 = currentRad - (trailArc * (i + 1)) / steps;
         const a2 = currentRad - (trailArc * i) / steps;
-        const alpha = ((steps - i) / steps) * 0.12;
+        const alpha = ((steps - i) / steps) * 0.14;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, radius * 0.88, a1, a2);
@@ -372,11 +371,11 @@ export class RadarViewController {
     }
 
     // 4. Kerucut pandang (FOV Cone 90° => ±45°)
-    const halfFov = Math.PI / 4; // 45°
+    const halfFov = Math.PI / 4;
     const fovGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, radius * 0.92);
-    fovGrad.addColorStop(0, hexToRgba(color, 0.5));
-    fovGrad.addColorStop(0.65, hexToRgba(color, 0.16));
-    fovGrad.addColorStop(1, hexToRgba(color, 0.02));
+    fovGrad.addColorStop(0, hexToRgba(color, 0.36));
+    fovGrad.addColorStop(0.65, hexToRgba(color, 0.14));
+    fovGrad.addColorStop(1, hexToRgba(color, 0.03));
 
     ctx.beginPath();
     ctx.moveTo(cx, cy);
@@ -385,21 +384,20 @@ export class RadarViewController {
     ctx.fillStyle = fovGrad;
     ctx.fill();
 
-    // Garis batas FOV kiri & kanan
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(currentRad - halfFov) * radius * 0.92, cy + Math.sin(currentRad - halfFov) * radius * 0.92);
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(currentRad + halfFov) * radius * 0.92, cy + Math.sin(currentRad + halfFov) * radius * 0.92);
-    ctx.strokeStyle = hexToRgba(color, 0.65);
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = hexToRgba(color, 0.7);
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Garis tengah aim (crosshair ray)
+    // Garis tengah aim kontras (charcoal di Light, off-white di Discord Dark)
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(currentRad) * radius * 0.94, cy + Math.sin(currentRad) * radius * 0.94);
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = isDark ? '#f2f3f5' : '#18181b';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
     ctx.stroke();
@@ -408,27 +406,24 @@ export class RadarViewController {
     // 5. Ikon Karakter CS2 di tengah
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(currentRad + Math.PI / 2); // Orientasi menghadap atas pada sudut 0
+    ctx.rotate(currentRad + Math.PI / 2);
 
-    // Panah arah pandang di depan lingkaran karakter
     ctx.beginPath();
-    ctx.moveTo(0, -17);
+    ctx.moveTo(0, -18);
     ctx.lineTo(-6, -9);
     ctx.lineTo(6, -9);
     ctx.closePath();
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = isDark ? '#f2f3f5' : '#18181b';
     ctx.fill();
 
-    // Lingkaran tubuh karakter
     ctx.beginPath();
     ctx.arc(0, 0, 10, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#0b0f19';
+    ctx.strokeStyle = isDark ? '#1a1b1e' : '#ffffff';
     ctx.stroke();
 
-    // Titik tengah kecil
     ctx.beginPath();
     ctx.arc(0, 0, 3, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
@@ -443,18 +438,18 @@ export class RadarViewController {
       const bx = cx - tw / 2;
       const by = cy + 26;
 
-      ctx.fillStyle = 'rgba(11, 15, 25, 0.88)';
+      ctx.fillStyle = isDark ? '#1e1f22' : '#ffffff';
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.75;
       ctx.beginPath();
-      ctx.roundRect(bx, by, tw, 20, 999);
+      ctx.roundRect(bx, by, tw, 21, 999);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = isDark ? '#f2f3f5' : '#18181b';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(badgeTxt, cx, by + 10.5);
+      ctx.fillText(badgeTxt, cx, by + 11);
     }
 
     ctx.restore();
