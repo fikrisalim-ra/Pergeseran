@@ -1,24 +1,25 @@
 # Pergeseran — PE-Lab
 
-Simulator visual 100% client-side untuk membandingkan sensitivitas mouse FPS antar pemain dan antar game secara intuitif. Siap langsung deploy ke **GitHub Pages** tanpa backend maupun build server.
+Simulator visual dan konverter sensitivitas mouse FPS 100% client-side, bagian dari ekosistem [PE-Lab](https://fikrisalim-ra.github.io/PE-LAB/). Siap langsung deploy ke **GitHub Pages** tanpa backend maupun build server.
 
 ## Fitur Utama
 
-- **Multi-Game Normalizer (2–4 Profil):** Mendukung **CS2 / Source** (`0.022`), **Valorant** (`0.07`), **Apex Legends** (`0.022`), dan **Overwatch 2** (`0.0066`) dengan rumus presisi:
-  `cm/360° = (360 / (DPI × Sens × Yaw)) × 2.54`
-- **Tab 1 — 3D Arena (Split-Screen Three.js):** 1 Scene + 2 Camera (`renderer.setScissor()`) untuk membandingkan 2 profil sekaligus dengan **Mode Simulasi** (slider 0–40 cm & preset Geser 10 cm, Flick 90°, 180° Check) dan **Mode Live Pointer Lock**.
+- **Registry 13 Game FPS Presisi (Terpusat & Searchable):** CS2 / Source Engine, Valorant, Apex Legends, Overwatch 2, Call of Duty (Warzone / MW3 / BO6), Destiny 2, Fortnite (% Slider), Rainbow Six Siege (Default Mult 0.02), Marvel Rivals, Deadlock, Team Fortress 2, Escape from Tarkov, dan Halo Infinite.
+- **Tab 1 — 3D Arena (Split-Screen Three.js):** 1 Scene + 2 Camera (`renderer.setScissor()`) dengan Mode Simulasi (slider 0–40 cm & preset 10 cm / Flick 90° / 180° Check) dan Mode Live Pointer Lock.
 - **Tab 2 — Mousepad View (Top-Down 2D):** Simulasi deskmat `45×40 cm` & `90×40 cm` lengkap dengan penggaris cm, skenario 90°/180°/360°, animasi **lift-off**, dan penghitung *swipe*.
-- **Tab 3 — Radar / Helikopter (Top-Down 2D):** Ikon karakter ala radar CS2 lengkap dengan FOV cone 90° dan animasi putaran untuk geseran 0–30 cm.
-- **Tab 4 — Skala Benda Nyata:** Perbandingan visual `cm/360°` disejajarkan dengan Bungkus Indomie (~14 cm), Smartphone (~16 cm), Keyboard 65% (~31 cm), Keyboard Full-Size (~44 cm), hingga Lebar Meja Warnet (~100 cm).
-- **Export Kartu PNG (16:9):** Render kartu ringkasan rapi via HTML5 Canvas untuk langsung diunduh atau disalin ke clipboard (siap paste ke Discord).
+- **Tab 3 — Radar / Helikopter (Top-Down 2D):** Ikon karakter bergaya radar CS2 + FOV cone 90° dengan animasi putaran untuk geseran 0–30 cm.
+- **Tab 4 — Skala Benda Nyata:** Perbandingan proporsional `cm/360°` dengan Bungkus Indomie (~14 cm), Smartphone (~16 cm), Keyboard 65% (~31 cm), Keyboard Full-Size (~44 cm), hingga Lebar Meja Warnet (~100 cm).
+- **Tab 5 — Konverter & eDPI:**
+  - **Sensitivity Converter** 2 kolom + tombol Swap (`⇄`), output real-time dengan Exact Sens (6 desimal), `cm/360°`, `in/360°`, `Counts/360°`, `Deg/Count`, `eDPI`, ramah koma desimal Indonesia (`,`), tombol **Kirim ke Simulator 3D**, serta **Multi-Game Cheat Sheet** untuk semua 13 game.
+  - **Kalkulator eDPI & Gaya Aim** lengkap dengan perbandingan visual rentang umum pro player tiap game.
+  - **DPI Swapper ("Ganti DPI, Aim Tetap Sama")** dengan jaminan `eDPI` dan `cm/360°` 100% identik.
+- **Export Kartu PNG (16:9) & Bagikan Link:** Render kartu ringkasan rapi 1280×720 untuk Discord (download / copy clipboard) serta tombol Bagikan URL dengan profil ter-encode.
 
 ## Deploy ke GitHub Pages
 
-Karena `index.html`, `css/styles.css`, `js/*.js`, dan `Assets/` sudah siap pakai di root folder:
 1. Push repository ini ke GitHub.
 2. Buka **Settings → Pages**.
-3. Pada **Source**, pilih **Deploy from a branch** → branch `main` (atau `master`), folder `/ (root)`, lalu klik **Save**.
-4. Selesai! Web langsung live.
+3. Pilih **Deploy from a branch** → branch `main` (atau `master`), folder `/ (root)`, lalu klik **Save**.
 
 ## Rebuild Tailwind CSS (Opsional)
 

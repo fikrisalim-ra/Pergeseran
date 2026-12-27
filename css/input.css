@@ -21,8 +21,8 @@
   body {
     background-color: #0b0f19;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(6, 182, 212, 0.08), transparent 65%),
-      radial-gradient(ellipse 60% 40% at 95% 10%, rgba(244, 63, 94, 0.05), transparent 60%);
+      radial-gradient(ellipse 75% 45% at 50% -15%, rgba(6, 182, 212, 0.085), transparent 65%),
+      radial-gradient(ellipse 55% 35% at 95% 8%, rgba(244, 63, 94, 0.055), transparent 60%);
     min-height: 100vh;
   }
 
@@ -41,6 +41,15 @@
   ::-webkit-scrollbar-thumb:hover {
     background: #334155;
   }
+}
+
+/* Hide scrollbar for clean horizontal pill scrolling on small phones */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom Range Slider (smooth & tactile) */
@@ -129,7 +138,6 @@ input[type="number"].no-spinner {
   transition: background-color 0.1s ease, transform 0.1s ease;
 }
 
-/* Horizontal crosshair bar (split gap effect via drop-shadow or clean thin line) */
 .pe-crosshair::before {
   top: 50%;
   left: 2px;
@@ -138,7 +146,6 @@ input[type="number"].no-spinner {
   transform: translateY(-50%);
 }
 
-/* Vertical crosshair bar */
 .pe-crosshair::after {
   left: 50%;
   top: 2px;
@@ -182,10 +189,10 @@ input[type="number"].no-spinner {
   animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Subtle glass card */
+/* Subtle glass HUD badge */
 .pe-hud-glass {
-  background: rgba(11, 15, 25, 0.78);
+  background: rgba(11, 15, 25, 0.8);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.16);
 }

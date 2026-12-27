@@ -121,8 +121,8 @@ export class MousepadViewController {
     const rect = this.el.canvasWrapper.getBoundingClientRect();
     const cssWidth = Math.max(300, Math.floor(rect.width));
     const profilesCount = store.state.profiles.length;
-    // Tinggi proporsional agar semua lane mouse lega & penggaris rapi
-    const cssHeight = Math.max(320, 128 + profilesCount * 76);
+    // Tinggi lega per lane (108px) agar label nama, mouse, dan badge lift-off tidak pernah nabrak
+    const cssHeight = Math.max(360, 118 + profilesCount * 108);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     this.el.canvas.style.width = `${cssWidth}px`;
@@ -375,10 +375,10 @@ export class MousepadViewController {
     ctx.fillStyle = '#090d16';
     ctx.fillRect(0, 0, W, H);
 
-    // Area deskmat dengan margin nyaman (termasuk space kiri-kanan buat bodi mouse & label)
-    const padMarginX = 34;
-    const padTop = 44;
-    const padBottom = 26;
+    // Area deskmat dengan margin lega agar angka penggaris (0 cm & 45/90 cm) tidak kepotong
+    const padMarginX = 44;
+    const padTop = 52;
+    const padBottom = 30;
     const padW = W - padMarginX * 2;
     const padH = H - padTop - padBottom;
 
@@ -449,24 +449,25 @@ export class MousepadViewController {
       }
     }
 
-    // 4. Jalur (Lane) tiap pemain
-    const laneAreaTop = padTop + 16;
-    const laneAreaH = padH - 32;
+    // 4. Jalur (Lane) tiap pemain — dipisah jelas antara header teks & track gerak mouse
+    const laneAreaTop = padTop + 10;
+    const laneAreaH = padH - 28;
     const count = Math.max(1, this.tracks.length);
     const laneH = laneAreaH / count;
 
     this.tracks.forEach((track, idx) => {
-      const centerY = laneAreaTop + laneH * idx + laneH / 2;
+      const laneTop = laneAreaTop + laneH * idx;
+      const headerY = laneTop + 17;
+      const centerY = laneTop + Math.max(58, laneH * 0.64);
       const evalState = this._evaluateTrack(track, this.animElapsed);
       const color = track.profile.color;
 
       // Pembatas lane tipis
       if (idx > 0) {
-        const sepY = laneAreaTop + laneH * idx;
         ctx.beginPath();
-        ctx.moveTo(padMarginX, sepY);
-        ctx.lineTo(padMarginX + padW, sepY);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.moveTo(padMarginX, laneTop);
+        ctx.lineTo(padMarginX + padW, laneTop);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -475,7 +476,7 @@ export class MousepadViewController {
       ctx.beginPath();
       ctx.moveTo(cmToX(0), centerY);
       ctx.lineTo(cmToX(this.padWidthCm), centerY);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -488,7 +489,7 @@ export class MousepadViewController {
       while (ctx.measureText(labelName).width > maxLabelW && labelName.length > 4) {
         labelName = `${labelName.slice(0, -2)}…`;
       }
-      ctx.fillText(labelName, padMarginX + 4, laneAreaTop + laneH * idx + 13);
+      ctx.fillText(labelName, padMarginX + 4, headerY);
 
       // Info jarak & swipe di kanan atas lane
       ctx.font = '600 10px "JetBrains Mono", monospace';
@@ -498,7 +499,7 @@ export class MousepadViewController {
         track.swipeInfo.liftOffs > 0
           ? `${formatCm(track.requiredCm)} cm • ${track.swipeInfo.swipes} swipe (${track.swipeInfo.liftOffs}× lift-off)`
           : `${formatCm(track.requiredCm)} cm • 1 swipe`;
-      ctx.fillText(swipeTxt, padMarginX + padW - 4, laneAreaTop + laneH * idx + 13);
+      ctx.fillText(swipeTxt, padMarginX + padW - 4, headerY);
 
       // Gambar jejak (trail) swipe yang sudah selesai
       evalState.completedSwipes.forEach((sw, swIdx) => {
@@ -548,21 +549,21 @@ export class MousepadViewController {
 
       // Gambar ikon mouse gaming top-down
       const mouseX = cmToX(evalState.currentXCm);
-      const liftArcY = evalState.liftHeight * 16;
+      const liftArcY = evalState.liftHeight * 12;
       const mouseY = centerY - liftArcY;
-      const scale = 1 + evalState.liftHeight * 0.28;
+      const scale = 1 + evalState.liftHeight * 0.24;
 
       this._drawMouseIcon(ctx, mouseX, mouseY, scale, evalState.liftHeight, color);
 
-      // Badge "LIFT-OFF!" melayang saat mouse sedang diangkat
+      // Badge "LIFT-OFF!" melayang aman di bawah header lane (tidak pernah nabrak teks nama)
       if (evalState.state === 'liftoff') {
-        const badgeW = 86;
+        const badgeW = 88;
         const badgeH = 20;
         const bx = clamp(mouseX - badgeW / 2, padMarginX, padMarginX + padW - badgeW);
-        const by = mouseY - 34;
+        const by = Math.max(laneTop + 23, mouseY - 36);
 
         this._roundRect(ctx, bx, by, badgeW, badgeH, 6);
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.95)';
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.96)';
         ctx.fill();
 
         ctx.fillStyle = '#0b0f19';

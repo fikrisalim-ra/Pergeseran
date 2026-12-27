@@ -1,5 +1,5 @@
 /**
- * Pergeseran (PE-Lab) — Reactive Application State Store
+ * Pergeseran (PE-Lab) — Reactive Application State Store + Shareable URL Support
  */
 
 import { computeProfileStats, GAMES, sanitizeDpi, sanitizeSens } from './math.js';
@@ -22,6 +22,8 @@ export const PRO_PRESETS = [
   { label: 'f0rsakeN (Valorant)', game: 'valorant', dpi: 800, sens: 0.712 },
   { label: 'ImperialHal (Apex)', game: 'apex', dpi: 800, sens: 1.5 },
   { label: 'Proper (OW2)', game: 'ow2', dpi: 800, sens: 5.5 },
+  { label: 'Beaulo (R6 Siege)', game: 'r6', dpi: 400, sens: 11 },
+  { label: 'Bugha (Fortnite)', game: 'fortnite', dpi: 800, sens: 6.4 },
 ];
 
 const EXTRA_TEMPLATES = [
@@ -58,24 +60,61 @@ function createDefaultProfiles() {
   ];
 }
 
+function validateProfileArray(rawProfiles) {
+  if (!Array.isArray(rawProfiles) || rawProfiles.length < MIN_PROFILES) return null;
+  return rawProfiles.slice(0, MAX_PROFILES).map((p, idx) => ({
+    id: typeof p.id === 'string' && p.id ? p.id : `p${idx + 1}`,
+    name: typeof p.name === 'string' && p.name.trim() ? p.name.slice(0, 36) : `Pemain ${idx + 1}`,
+    game: GAMES[p.game] ? p.game : 'cs2',
+    dpi: sanitizeDpi(p.dpi),
+    sens: sanitizeSens(p.sens),
+    color:
+      typeof p.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.color)
+        ? p.color
+        : ACCENT_COLORS[idx % ACCENT_COLORS.length].hex,
+  }));
+}
+
+/**
+ * Muat profil dari query string URL (?p=...) jika user membuka link bagikan dari Discord.
+ */
+function loadFromUrlParams() {
+  try {
+    if (typeof window === 'undefined' || !window.location?.search) return null;
+    const params = new URLSearchParams(window.location.search);
+    const encoded = params.get('p');
+    if (!encoded) return null;
+    const jsonStr = decodeURIComponent(escape(atob(encoded)));
+    const parsed = JSON.parse(jsonStr);
+    if (!Array.isArray(parsed)) return null;
+    const mapped = parsed.map((item, idx) => ({
+      id: `p${idx + 1}`,
+      name: item.n,
+      game: item.g,
+      dpi: item.d,
+      sens: item.s,
+      color: item.c,
+    }));
+    const valid = validateProfileArray(mapped);
+    if (!valid) return null;
+    const tab = params.get('tab');
+    const validTabs = ['arena3d', 'mousepad', 'radar', 'realscale', 'converter'];
+    return {
+      profiles: valid,
+      activeTab: validTabs.includes(tab) ? tab : 'arena3d',
+    };
+  } catch {
+    return null;
+  }
+}
+
 function loadSavedState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.profiles) || parsed.profiles.length < MIN_PROFILES) {
-      return null;
-    }
-    const validProfiles = parsed.profiles.slice(0, MAX_PROFILES).map((p, idx) => ({
-      id: typeof p.id === 'string' && p.id ? p.id : `p${idx + 1}`,
-      name: typeof p.name === 'string' && p.name.trim() ? p.name.slice(0, 36) : `Pemain ${idx + 1}`,
-      game: GAMES[p.game] ? p.game : 'cs2',
-      dpi: sanitizeDpi(p.dpi),
-      sens: sanitizeSens(p.sens),
-      color: typeof p.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.color)
-        ? p.color
-        : ACCENT_COLORS[idx % ACCENT_COLORS.length].hex,
-    }));
+    const validProfiles = validateProfileArray(parsed?.profiles);
+    if (!validProfiles) return null;
     return {
       profiles: validProfiles,
       arenaLeftId: parsed.arenaLeftId,
@@ -90,14 +129,15 @@ function loadSavedState() {
 
 class Store {
   constructor() {
+    const fromUrl = loadFromUrlParams();
     const saved = loadSavedState();
-    const initialProfiles = saved ? saved.profiles : createDefaultProfiles();
+    const initialProfiles = fromUrl ? fromUrl.profiles : saved ? saved.profiles : createDefaultProfiles();
 
     this.state = {
       profiles: initialProfiles,
-      activeTab: 'arena3d',
-      arenaLeftId: saved?.arenaLeftId || initialProfiles[0].id,
-      arenaRightId: saved?.arenaRightId || initialProfiles[1].id,
+      activeTab: fromUrl?.activeTab || 'arena3d',
+      arenaLeftId: fromUrl ? initialProfiles[0].id : saved?.arenaLeftId || initialProfiles[0].id,
+      arenaRightId: fromUrl ? initialProfiles[1].id : saved?.arenaRightId || initialProfiles[1].id,
       arenaSplit: saved?.arenaSplit || 'vertical',
       physicalMouseDpi: saved?.physicalMouseDpi || 800,
     };
@@ -132,7 +172,7 @@ class Store {
         }),
       );
     } catch {
-      // Abaikan jika storage diblokir (incognito/quota)
+      // Abaikan jika localStorage diblokir
     }
   }
 
@@ -246,6 +286,27 @@ class Store {
     this.emit(structural ? 'profiles-structure' : 'profiles-value');
   }
 
+  /**
+   * Kirim hasil dari Konverter / eDPI langsung ke Profil A atau Profil B yang sedang aktif di 3D Arena.
+   */
+  sendToArenaSlot(slot, { name, game, dpi, sens }) {
+    const targetId = slot === 'a' ? this.state.arenaLeftId : this.state.arenaRightId;
+    const profile = this.state.profiles.find((p) => p.id === targetId);
+    if (!profile) return null;
+
+    if (typeof name === 'string' && name.trim()) {
+      profile.name = name.trim().slice(0, 36);
+    }
+    if (game && GAMES[game]) {
+      profile.game = game;
+    }
+    profile.dpi = sanitizeDpi(dpi);
+    profile.sens = sanitizeSens(sens);
+
+    this.emit('profiles-structure');
+    return computeProfileStats(profile);
+  }
+
   applyPreset(id, preset) {
     this.updateProfile(
       id,
@@ -257,6 +318,22 @@ class Store {
       },
       true,
     );
+  }
+
+  /**
+   * Buat URL shareable berisi konfigurasi profil saat ini (untuk dikirim ke Discord).
+   */
+  buildShareUrl() {
+    const compact = this.state.profiles.map((p) => ({
+      n: p.name,
+      g: p.game,
+      d: p.dpi,
+      s: Number(p.sens.toFixed(6)),
+      c: p.color,
+    }));
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+    const base = `${window.location.origin}${window.location.pathname}`;
+    return `${base}?p=${encodeURIComponent(encoded)}&tab=${encodeURIComponent(this.state.activeTab)}`;
   }
 
   resetDefaults() {

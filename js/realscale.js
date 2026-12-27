@@ -165,7 +165,7 @@ export class RealScaleViewController {
       )
       .join('');
 
-    // Baris penggaris atas
+    // Baris penggaris atas (dengan padding aman agar label 0 & max tidak kepotong)
     const rulerHeader = ticks
       .map(
         (cm) => `
@@ -173,43 +173,43 @@ export class RealScaleViewController {
           class="absolute -translate-x-1/2 flex flex-col items-center"
           style="left: ${toPct(cm)}%;"
         >
-          <span class="text-[10px] font-mono text-slate-400 tabular-nums">${cm}</span>
-          <span class="w-px h-2 bg-slate-600 mt-0.5"></span>
+          <span class="text-[11px] font-mono text-slate-400 tabular-nums whitespace-nowrap">${cm}${cm === ticks[ticks.length - 1] ? ' cm' : ''}</span>
+          <span class="w-px h-2 bg-slate-600 mt-1"></span>
         </div>
       `,
       )
       .join('');
 
-    // Baris profil pemain
+    // Baris profil pemain (label punya background halus agar tidak pernah tertabrak garis vertikal)
     const playerRows = profiles
       .map((p) => {
         const widthPct = toPct(p.cm360);
         return `
           <div
-            class="group relative py-2 transition-opacity"
+            class="group relative py-2.5 transition-opacity"
             data-scale-profile="${p.id}"
           >
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 relative z-20">
-              <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 relative z-20">
+              <div class="inline-flex items-center gap-2 px-2 py-0.5 -ml-2 rounded-lg bg-[#111827]/95">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
                 <span class="text-sm font-semibold text-white">${this._escapeHtml(p.name)}</span>
                 <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${p.gameInfo.shortName}</span>
-                <span class="text-[11px] text-slate-400 hidden sm:inline">• ${p.nickname.emoji} ${p.nickname.label}</span>
+                <span class="text-xs text-slate-400 hidden sm:inline">• ${p.nickname.emoji} ${p.nickname.label}</span>
               </div>
-              <div class="flex items-center gap-2 text-xs">
+              <div class="inline-flex items-center gap-2 text-xs px-2 py-0.5 -mr-2 rounded-lg bg-[#111827]/95">
                 <span class="text-slate-400">${this._escapeHtml(p.equivalent)}</span>
                 <span class="font-mono font-bold text-white tabular-nums px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700/80">${formatCm(p.cm360)} cm</span>
               </div>
             </div>
 
-            <div class="relative h-7 rounded-lg bg-[#0b0f19]/90 border border-slate-800/90 overflow-hidden z-20">
+            <div class="relative h-8 rounded-xl bg-[#0b0f19]/95 border border-slate-800/90 overflow-hidden z-20">
               <div
-                class="h-full rounded-r-lg transition-all duration-300 flex items-center justify-end pr-2 relative"
+                class="h-full rounded-r-xl transition-all duration-300 flex items-center justify-end pr-2.5 relative"
                 style="width: ${Math.max(widthPct, 1.5)}%; background: linear-gradient(90deg, ${p.color}55 0%, ${p.color}dd 100%); box-shadow: 0 0 18px ${p.color}44;"
               >
                 ${
                   widthPct > 14
-                    ? `<span class="text-[11px] font-mono font-bold text-slate-950 drop-shadow-sm tabular-nums">${formatCm(p.cm360)} cm</span>`
+                    ? `<span class="text-xs font-mono font-bold text-slate-950 drop-shadow-sm tabular-nums">${formatCm(p.cm360)} cm</span>`
                     : ''
                 }
               </div>
@@ -223,19 +223,19 @@ export class RealScaleViewController {
     const objectRows = REAL_OBJECTS.map((obj) => {
       const widthPct = toPct(obj.cm);
       return `
-        <div class="relative py-2">
-          <div class="flex items-center justify-between gap-2 mb-1.5 relative z-20">
-            <div class="flex items-center gap-2">
-              <span class="text-xs sm:text-sm font-medium text-slate-200">${obj.name}</span>
-              <span class="text-[11px] text-slate-500 hidden sm:inline">${obj.note}</span>
+        <div class="relative py-2.5">
+          <div class="flex items-center justify-between gap-2 mb-2 relative z-20">
+            <div class="inline-flex items-center gap-2 px-2 py-0.5 -ml-2 rounded-lg bg-[#111827]/95">
+              <span class="text-xs sm:text-sm font-semibold text-slate-200">${obj.name}</span>
+              <span class="text-xs text-slate-500 hidden sm:inline">${obj.note}</span>
             </div>
-            <span class="text-xs font-mono text-slate-400 tabular-nums">~${obj.cm} cm</span>
+            <span class="text-xs font-mono text-slate-300 tabular-nums px-2 py-0.5 -mr-2 rounded-lg bg-[#111827]/95">~${obj.cm} cm</span>
           </div>
 
           <div class="relative h-10 flex items-center z-20">
             <div
               class="h-10 relative transition-all duration-300"
-              style="width: ${widthPct}%; min-width: 44px;"
+              style="width: ${widthPct}%; min-width: 48px;"
               title="${obj.name}: ~${obj.cm} cm"
             >
               ${getObjectSvg(obj.id)}
@@ -246,10 +246,10 @@ export class RealScaleViewController {
     }).join('');
 
     this.el.container.innerHTML = `
-      <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-4 sm:p-5 overflow-x-auto">
-        <div class="min-w-[540px]">
+      <div class="rounded-2xl bg-[#111827] border border-slate-800/90 p-5 sm:p-6 overflow-x-auto">
+        <div class="min-w-[560px] px-4">
           <!-- Penggaris cm bersama -->
-          <div class="relative h-6 mb-3 border-b border-slate-800">
+          <div class="relative h-7 mb-4 border-b border-slate-800">
             ${rulerHeader}
           </div>
 
@@ -259,24 +259,24 @@ export class RealScaleViewController {
             ${playerGuideLines}
 
             <!-- Bagian 1: Profil Pemain -->
-            <div class="mb-5">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400 mb-2 relative z-20">
+            <div class="mb-6">
+              <div class="inline-block px-2 py-0.5 -ml-2 rounded bg-[#111827]/95 text-[11px] font-semibold uppercase tracking-wider text-cyan-400 mb-2 relative z-20">
                 Jarak 360° Pemain
               </div>
-              <div class="space-y-2">
+              <div class="space-y-2.5">
                 ${playerRows}
               </div>
             </div>
 
             <!-- Pemisah -->
-            <div class="border-t border-slate-800 my-4 relative z-20"></div>
+            <div class="border-t border-slate-800 my-5 relative z-20"></div>
 
             <!-- Bagian 2: Referensi Benda Sehari-hari -->
             <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 relative z-20">
+              <div class="inline-block px-2 py-0.5 -ml-2 rounded bg-[#111827]/95 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 relative z-20">
                 Patokan Benda Sehari-hari (Skala Identik)
               </div>
-              <div class="space-y-1.5">
+              <div class="space-y-2">
                 ${objectRows}
               </div>
             </div>

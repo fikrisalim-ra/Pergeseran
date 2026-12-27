@@ -3,7 +3,7 @@
  * Menggunakan HTML5 Canvas murni (1280×720) + Download PNG & Copy Image to Clipboard.
  */
 
-import { calcDegreesForCm, formatCm, formatEdpi } from './math.js';
+import { calcDegreesForCm, formatCm, formatEdpi, formatGameSens } from './math.js';
 import { store } from './state.js';
 
 function hexToRgba(hex, alpha) {
@@ -307,7 +307,8 @@ export class ExportCardController {
       ctx.fillStyle = '#94a3b8';
       ctx.font = `500 ${compact ? 14 : 16}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'left';
-      const metaLine = `${p.gameInfo.name}  •  ${p.dpi} DPI  •  Sens ${p.sens}  •  ${formatEdpi(p.edpi)} eDPI`;
+      const sensDisplay = formatGameSens(p.sens, p.gameInfo.id, true);
+      const metaLine = `${p.gameInfo.shortName}  •  ${p.dpi} DPI  •  Sens ${sensDisplay}  •  ${formatEdpi(p.edpi)} eDPI`;
       ctx.fillText(metaLine, rx + 28, topTextY + (compact ? 24 : 30));
 
       // Angka cm/360° besar di kanan
@@ -318,7 +319,7 @@ export class ExportCardController {
 
       ctx.fillStyle = '#64748b';
       ctx.font = '600 13px "JetBrains Mono", monospace';
-      ctx.fillText(`per 360°  •  ${p.equivalent}`, rx + rw - 28, topTextY + (compact ? 26 : 32));
+      ctx.fillText(`${p.in360.toFixed(2)} in/360°  •  ${p.equivalent}`, rx + rw - 28, topTextY + (compact ? 26 : 32));
 
       // Bar Perbandingan Visual di bagian bawah row
       const barX = rx + 28;
@@ -377,7 +378,7 @@ export class ExportCardController {
     ctx.fillStyle = '#64748b';
     ctx.font = '600 13px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText('pergeseran • pe-lab', W - 84, footerY + 28);
+    ctx.fillText('PE-Lab • fikrisalim-ra.github.io/PE-LAB', W - 84, footerY + 28);
   }
 
   downloadPng() {

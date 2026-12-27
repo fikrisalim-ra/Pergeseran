@@ -795,6 +795,15 @@ export class Arena3DController {
       this.el.splitHorizBtn.classList.toggle('border-transparent', isVert);
     }
 
+    // Tinggi kanvas lebih lega terutama saat mode Atas / Bawah agar HUD tidak mendekati crosshair
+    if (this.el.viewportWrapper) {
+      this.el.viewportWrapper.classList.toggle('h-[560px]', !isVert);
+      this.el.viewportWrapper.classList.toggle('sm:h-[620px]', !isVert);
+      this.el.viewportWrapper.classList.toggle('h-[420px]', isVert);
+      this.el.viewportWrapper.classList.toggle('sm:h-[500px]', isVert);
+      this.el.viewportWrapper.classList.toggle('xl:h-[560px]', isVert);
+    }
+
     // Posisi HUD Pane A & B mengikuti split vertical vs horizontal
     if (this.el.paneA && this.el.paneB && this.el.divider) {
       if (isVert) {
