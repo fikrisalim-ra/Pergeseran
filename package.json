@@ -1,0 +1,15 @@
+{
+  "name": "pergeseran",
+  "version": "1.0.0",
+  "description": "Pergeseran (PE-Lab) - Simulator Visual Sensitivitas Mouse FPS Client-Side",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:css": "tailwindcss -i ./css/input.css -o ./css/styles.css --minify",
+    "watch:css": "tailwindcss -i ./css/input.css -o ./css/styles.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
