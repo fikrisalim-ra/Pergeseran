@@ -154,7 +154,8 @@ function createSignTexture(title, subtitle, accentHex, isDark) {
 }
 
 export class Arena3DController {
-  constructor() {
+  constructor(onToast) {
+    this.onToast = onToast || (() => {});
     this.el = {
       viewportWrapper: document.getElementById('arena-viewport-wrapper'),
       canvas: document.getElementById('arena-canvas'),
@@ -207,9 +208,15 @@ export class Arena3DController {
       liveResetBtn: document.getElementById('arena-live-reset-btn'),
       speedScaleBtns: document.querySelectorAll('[data-pointer-speed]'),
       simDragHint: document.getElementById('arena-sim-drag-hint'),
+      fullscreenBtn: document.getElementById('arena-fullscreen-btn'),
+      fullscreenBtnLabel: document.getElementById('arena-fullscreen-label'),
+      fsCornerBtn: document.getElementById('arena-fs-corner-btn'),
+      fsCornerLabel: document.getElementById('arena-fs-corner-label'),
 
       compareSummary: document.getElementById('arena-compare-summary'),
     };
+
+    this.isFullscreen = false;
 
     // Default langsung ke Live Pointer Lock karena paling terasa & intuitif!
     this.mode = 'live';
@@ -726,12 +733,54 @@ export class Arena3DController {
       this.livePitchB = clamp(this.livePitchB - calcDegreesForCm(dyCm, profileB.cm360), -82, 82);
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (this.mode === 'live' && this.isActiveTab && (e.key === 'r' || e.key === 'R')) {
-        if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-          return;
+    // Tombol Fullscreen (Command Dock + tombol sudut di dalam kanvas 3D)
+    const toggleFullscreen = async (e) => {
+      e?.stopPropagation();
+      const target = this.el.viewportWrapper;
+      if (!target) return;
+
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      try {
+        if (fsEl) {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } else if (target.requestFullscreen) {
+          await target.requestFullscreen();
+        } else if (target.webkitRequestFullscreen) {
+          target.webkitRequestFullscreen();
+        } else {
+          this.onToast('Browser ini belum mendukung mode Fullscreen.');
         }
+      } catch {
+        this.onToast('Gagal masuk mode Fullscreen — coba cek izin browser.');
+      }
+    };
+
+    this.el.fullscreenBtn?.addEventListener('click', toggleFullscreen);
+    this.el.fsCornerBtn?.addEventListener('click', toggleFullscreen);
+
+    const onFsChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      this.isFullscreen = fsEl === this.el.viewportWrapper;
+      this._updateFullscreenUI();
+      this._handleResize();
+      requestAnimationFrame(() => this._handleResize());
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+
+    document.addEventListener('keydown', (e) => {
+      if (!this.isActiveTab) return;
+      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        return;
+      }
+      if (this.mode === 'live' && (e.key === 'r' || e.key === 'R')) {
         this.resetLiveCameras();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
       }
     });
   }
@@ -778,8 +827,13 @@ export class Arena3DController {
 
   setActive(active) {
     this.isActiveTab = active;
-    if (!active && document.pointerLockElement === this.el.canvas) {
-      document.exitPointerLock?.();
+    if (!active) {
+      if (document.pointerLockElement === this.el.canvas) {
+        document.exitPointerLock?.();
+      }
+      if (document.fullscreenElement === this.el.viewportWrapper) {
+        document.exitFullscreen?.().catch?.(() => {});
+      }
     }
     if (active) {
       this._handleResize();
@@ -787,6 +841,22 @@ export class Arena3DController {
     } else if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
+    }
+  }
+
+  _updateFullscreenUI() {
+    if (this.el.fullscreenBtnLabel) {
+      this.el.fullscreenBtnLabel.textContent = this.isFullscreen ? 'Keluar' : 'Fullscreen';
+    }
+    if (this.el.fsCornerLabel) {
+      this.el.fsCornerLabel.textContent = this.isFullscreen ? 'Keluar (F)' : '';
+      this.el.fsCornerLabel.classList.toggle('hidden', !this.isFullscreen);
+    }
+    if (this.el.fsCornerBtn) {
+      this.el.fsCornerBtn.setAttribute(
+        'title',
+        this.isFullscreen ? 'Keluar dari Fullscreen (F)' : 'Layar Penuh 3D Arena (F)',
+      );
     }
   }
 

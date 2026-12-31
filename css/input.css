@@ -340,6 +340,24 @@ html.dark .pe-hud-glass {
   animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* 3D Arena Fullscreen Mode (edge-to-edge 100vw x 100vh) */
+#arena-viewport-wrapper:fullscreen,
+#arena-viewport-wrapper:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+
+/* Smooth chevron rotation for collapsible info card */
+summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .details-chevron {
+  transform: rotate(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tab-panel-enter,
   .dropdown-enter,

@@ -35,7 +35,7 @@ function showToast(message) {
 
 function initApp() {
   const profilesUI = new ProfilesUIController(showToast);
-  const arena3d = new Arena3DController();
+  const arena3d = new Arena3DController(showToast);
   const mousepad = new MousepadViewController();
   const radar = new RadarViewController();
   const realscale = new RealScaleViewController();
