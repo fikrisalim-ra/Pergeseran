@@ -268,12 +268,12 @@ html.dark .pe-hud-glass {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
 .tab-panel-enter {
-  animation: tabFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: tabFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes dropdownIn {
@@ -283,12 +283,12 @@ html.dark .pe-hud-glass {
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
 .dropdown-enter {
-  animation: dropdownIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: dropdownIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes modalIn {
@@ -298,12 +298,12 @@ html.dark .pe-hud-glass {
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
 .modal-enter {
-  animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes valuePop {
@@ -316,7 +316,7 @@ html.dark .pe-hud-glass {
     opacity: 1;
   }
   100% {
-    transform: scale(1);
+    transform: none;
     opacity: 1;
   }
 }
@@ -328,16 +328,16 @@ html.dark .pe-hud-glass {
 @keyframes toastIn {
   from {
     opacity: 0;
-    transform: translate(-50%, 14px) scale(0.96);
+    transform: translateY(14px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+    transform: none;
   }
 }
 
 .toast-enter {
-  animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* 3D Arena Fullscreen Mode (edge-to-edge 100vw x 100vh) */

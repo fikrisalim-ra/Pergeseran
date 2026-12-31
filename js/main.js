@@ -18,14 +18,15 @@ let toastTimeout = null;
 
 function showToast(message) {
   const container = document.getElementById('toast-container');
+  const pill = document.getElementById('toast-pill');
   const textEl = document.getElementById('toast-message');
-  if (!container || !textEl) return;
+  if (!container || !pill || !textEl) return;
 
   textEl.textContent = message;
   container.classList.remove('hidden');
-  container.classList.remove('toast-enter');
-  void container.offsetWidth;
-  container.classList.add('toast-enter');
+  pill.classList.remove('toast-enter');
+  void pill.offsetWidth;
+  pill.classList.add('toast-enter');
 
   if (toastTimeout) clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
