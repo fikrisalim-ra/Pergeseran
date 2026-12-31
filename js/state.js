@@ -134,7 +134,9 @@ function loadSavedState() {
       arenaLeftId: parsed.arenaLeftId,
       arenaRightId: parsed.arenaRightId,
       arenaSplit: parsed.arenaSplit === 'horizontal' ? 'horizontal' : 'vertical',
-      physicalMouseDpi: sanitizeDpi(parsed.physicalMouseDpi || 800),
+      pointerSpeedScale: [0.5, 1, 2].includes(Number(parsed.pointerSpeedScale))
+        ? Number(parsed.pointerSpeedScale)
+        : 1,
     };
   } catch {
     return null;
@@ -153,7 +155,7 @@ class Store {
       arenaLeftId: fromUrl ? initialProfiles[0].id : saved?.arenaLeftId || initialProfiles[0].id,
       arenaRightId: fromUrl ? initialProfiles[1].id : saved?.arenaRightId || initialProfiles[1].id,
       arenaSplit: saved?.arenaSplit || 'vertical',
-      physicalMouseDpi: saved?.physicalMouseDpi || 800,
+      pointerSpeedScale: saved?.pointerSpeedScale || 1,
     };
 
     this._ensureValidArenaSelection();
@@ -182,7 +184,7 @@ class Store {
           arenaLeftId: this.state.arenaLeftId,
           arenaRightId: this.state.arenaRightId,
           arenaSplit: this.state.arenaSplit,
-          physicalMouseDpi: this.state.physicalMouseDpi,
+          pointerSpeedScale: this.state.pointerSpeedScale,
         }),
       );
     } catch {
@@ -234,8 +236,9 @@ class Store {
     this.emit('arena-config');
   }
 
-  setPhysicalMouseDpi(dpi) {
-    this.state.physicalMouseDpi = sanitizeDpi(dpi);
+  setPointerSpeedScale(scale) {
+    if (![0.5, 1, 2].includes(Number(scale))) return;
+    this.state.pointerSpeedScale = Number(scale);
     this.emit('arena-config');
   }
 

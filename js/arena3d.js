@@ -205,18 +205,22 @@ export class Arena3DController {
       liveActiveBanner: document.getElementById('arena-live-active-banner'),
       liveEnterBtn: document.getElementById('arena-live-enter-btn'),
       liveResetBtn: document.getElementById('arena-live-reset-btn'),
-      liveDpiInput: document.getElementById('arena-physical-dpi'),
-      liveDpiPresets: document.querySelectorAll('[data-physical-dpi]'),
+      speedScaleBtns: document.querySelectorAll('[data-pointer-speed]'),
+      simDragHint: document.getElementById('arena-sim-drag-hint'),
 
       compareSummary: document.getElementById('arena-compare-summary'),
     };
 
-    this.mode = 'sim';
+    // Default langsung ke Live Pointer Lock karena paling terasa & intuitif!
+    this.mode = 'live';
     this.direction = 1;
     this.refSlot = 'b';
 
     this.simCm = 0;
     this.anim = null;
+    this.isScrubDragging = false;
+    this.scrubStartX = 0;
+    this.scrubStartSignedCm = 0;
 
     this.isLocked = false;
     this.ignoreNextMouseMove = false;
@@ -266,6 +270,8 @@ export class Arena3DController {
       this.camB.rotation.order = 'YXZ';
 
       this._buildArenaEnvironment();
+      // Set webglReady SEBELUM applyTheme agar Dark Mode langsung aktif sejak frame pertama!
+      this.webglReady = true;
       this.applyTheme(themeManager.isDark());
       this._handleResize();
 
@@ -275,8 +281,6 @@ export class Arena3DController {
       } else {
         window.addEventListener('resize', () => this._handleResize());
       }
-
-      this.webglReady = true;
     } catch (err) {
       console.error('Gagal menginisialisasi WebGL Three.js:', err);
       this.webglReady = false;
@@ -626,6 +630,11 @@ export class Arena3DController {
         requestLock();
       }
     });
+    this.el.liveOverlay?.addEventListener('click', () => {
+      if (this.mode === 'live') {
+        requestLock();
+      }
+    });
     this.el.liveEnterBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       requestLock();
@@ -634,15 +643,50 @@ export class Arena3DController {
       this.resetLiveCameras();
     });
 
-    this.el.liveDpiInput?.addEventListener('change', (e) => {
-      store.setPhysicalMouseDpi(e.target.value);
-    });
-    this.el.liveDpiPresets?.forEach((btn) => {
+    // Pengaturan kecepatan pointer ringkas (0.5x / 1x / 2x) tanpa bikin bingung istilah DPI
+    this.el.speedScaleBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const dpi = Number(btn.getAttribute('data-physical-dpi'));
-        if (dpi > 0) store.setPhysicalMouseDpi(dpi);
+        const scale = Number(btn.getAttribute('data-pointer-speed'));
+        if (scale > 0) store.setPointerSpeedScale(scale);
       });
     });
+
+    // Drag-to-scrub langsung di atas kanvas saat Mode Simulasi (super intuitif!)
+    this.el.canvas?.addEventListener('pointerdown', (e) => {
+      if (this.mode !== 'sim' || e.button !== 0) return;
+      this.anim = null;
+      this.isScrubDragging = true;
+      this.scrubStartX = e.clientX;
+      this.scrubStartSignedCm = this.simCm * this.direction;
+      this.el.canvas.setPointerCapture?.(e.pointerId);
+      this.el.canvas.style.cursor = 'grabbing';
+    });
+
+    this.el.canvas?.addEventListener('pointermove', (e) => {
+      if (!this.isScrubDragging || this.mode !== 'sim') return;
+      const dxPx = e.clientX - this.scrubStartX;
+      // ~14 px drag = 1 cm simulasi (nyaman untuk menggeser 0–40 cm di layar)
+      const nextSigned = clamp(this.scrubStartSignedCm + dxPx / 14, -40, 40);
+      if (nextSigned < 0) {
+        this.direction = -1;
+        this.simCm = Math.abs(nextSigned);
+      } else {
+        this.direction = 1;
+        this.simCm = nextSigned;
+      }
+      this._updateControlButtons();
+      this._updateSimReadout();
+    });
+
+    const endScrub = () => {
+      if (!this.isScrubDragging) return;
+      this.isScrubDragging = false;
+      if (this.el.canvas) {
+        this.el.canvas.style.cursor = this.mode === 'live' ? 'crosshair' : 'grab';
+      }
+    };
+    this.el.canvas?.addEventListener('pointerup', endScrub);
+    this.el.canvas?.addEventListener('pointercancel', endScrub);
 
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === this.el.canvas;
@@ -670,10 +714,10 @@ export class Arena3DController {
       if (Math.abs(mx) > 400 || Math.abs(my) > 400) return;
 
       const { profileA, profileB } = this._getSelectedProfiles();
-      const physicalDpi = store.state.physicalMouseDpi || 800;
-
-      const dxCm = (mx / physicalDpi) * 2.54;
-      const dyCm = (my / physicalDpi) * 2.54;
+      // Baseline standar 800 counts/inch * skala opsional (rasio A vs B selalu 100% exact!)
+      const speedScale = store.state.pointerSpeedScale || 1;
+      const dxCm = ((mx * speedScale) / 800) * 2.54;
+      const dyCm = ((my * speedScale) / 800) * 2.54;
 
       this.liveYawA += calcDegreesForCm(dxCm, profileA.cm360);
       this.livePitchA = clamp(this.livePitchA - calcDegreesForCm(dyCm, profileA.cm360), -82, 82);
@@ -752,7 +796,7 @@ export class Arena3DController {
       selectEl.innerHTML = computedProfiles
         .map(
           (p) =>
-            `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${this._escapeHtml(p.name)} (${formatCm(p.cm360)} cm/360°)</option>`,
+            `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${this._escapeHtml(p.name)} — ${formatCm(p.cm360)} cm</option>`,
         )
         .join('');
     };
@@ -760,12 +804,9 @@ export class Arena3DController {
     populateSelect(this.el.selectA, state.arenaLeftId);
     populateSelect(this.el.selectB, state.arenaRightId);
 
-    if (this.el.liveDpiInput && document.activeElement !== this.el.liveDpiInput) {
-      this.el.liveDpiInput.value = String(state.physicalMouseDpi);
-    }
-    this.el.liveDpiPresets?.forEach((btn) => {
-      const dpi = Number(btn.getAttribute('data-physical-dpi'));
-      const active = dpi === state.physicalMouseDpi;
+    this.el.speedScaleBtns?.forEach((btn) => {
+      const val = Number(btn.getAttribute('data-pointer-speed'));
+      const active = val === (state.pointerSpeedScale || 1);
       const activeCls = ['bg-zinc-900', 'border-zinc-900', 'text-white', 'dark:bg-[#f2f3f5]', 'dark:border-[#f2f3f5]', 'dark:text-[#18181b]'];
       const idleCls = ['bg-white', 'border-zinc-300', 'text-zinc-600', 'dark:bg-[#1a1a1e]', 'dark:border-[#35373c]', 'dark:text-[#b5bac1]'];
       btn.classList.remove(...(active ? idleCls : activeCls));
@@ -795,11 +836,11 @@ export class Arena3DController {
     setSeg(this.el.splitHorizBtn, !isVert);
 
     if (this.el.viewportWrapper) {
-      this.el.viewportWrapper.classList.toggle('h-[560px]', !isVert);
-      this.el.viewportWrapper.classList.toggle('sm:h-[620px]', !isVert);
-      this.el.viewportWrapper.classList.toggle('h-[420px]', isVert);
-      this.el.viewportWrapper.classList.toggle('sm:h-[500px]', isVert);
-      this.el.viewportWrapper.classList.toggle('xl:h-[560px]', isVert);
+      this.el.viewportWrapper.classList.toggle('h-[500px]', !isVert);
+      this.el.viewportWrapper.classList.toggle('sm:h-[540px]', !isVert);
+      this.el.viewportWrapper.classList.toggle('h-[360px]', isVert);
+      this.el.viewportWrapper.classList.toggle('sm:h-[420px]', isVert);
+      this.el.viewportWrapper.classList.toggle('xl:h-[460px]', isVert);
     }
 
     if (this.el.paneA && this.el.paneB && this.el.divider) {
@@ -842,8 +883,9 @@ export class Arena3DController {
     const showBanner = this.mode === 'live' && this.isLocked;
     this.el.liveOverlay?.classList.toggle('hidden', !showPrompt);
     this.el.liveActiveBanner?.classList.toggle('hidden', !showBanner);
+    this.el.simDragHint?.classList.toggle('hidden', this.mode !== 'sim');
     if (this.el.canvas) {
-      this.el.canvas.style.cursor = this.mode === 'live' ? 'crosshair' : 'default';
+      this.el.canvas.style.cursor = this.mode === 'live' ? 'crosshair' : 'grab';
     }
   }
 
